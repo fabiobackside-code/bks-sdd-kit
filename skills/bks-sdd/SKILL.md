@@ -889,7 +889,8 @@ Ler o campo `txc` do `.bks-profile.json`:
 
 | `txc` | Padrão da feature | O que cada operação vira |
 |---|---|---|
-| `"base"` ou `"motor"` | TXC | uma transação por código: escrita → executor transacional; leitura → executor de consulta (`txc-guidelines.md`, Seção 3) |
+| `"base"` | TXC | uma transação por código: escrita → executor transacional; leitura → executor de consulta (`txc-guidelines.md`, Seção 3) |
+| `"motor"` | TXC com o motor | uma transação por código, escrita ou leitura, sempre com o executor transacional; o catálogo declara log, idempotência e onde mora a regra (`bks-dotnet-solutions`, modo `motor`) |
 | `"none"` | padrão direto | serviço da aplicação com contrato Input/Output, sem sessão nem executores |
 
 Campo ausente ou sem o `.bks-profile.json`: perguntar ao usuário antes de gerar o FEAT e gravar a

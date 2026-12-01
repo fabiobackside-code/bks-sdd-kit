@@ -4,6 +4,20 @@ Mudanças relevantes do `bks-sdd-kit`, da mais recente para a mais antiga. Forma
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.3.0] — 2026-12-01
+
+### Adicionado
+- `bks-dotnet-solutions` 3.1: o modo `txc: "motor"` gera o consumidor do pacote do motor de
+  transações. A fase 2 ganha a opção [C]; a 7.2, a declaração por código com grava log,
+  idempotência e onde mora a regra; a estrutura B2; os templates 3M a 6M, tirados da API de exemplo
+  do motor; as restrições 42 a 49; e itens próprios no checklist.
+
+### Alterado
+- `bks-sdd/references/txc-guidelines.md` e `bks-sdd/SKILL.md`: o modo `motor` tem uma base de
+  executor só, para escrita e consulta; o motor não tem `BksQueryExecutor` nem `BksDirectExecutor`.
+  O modo `base` não muda. O guia vai a 2.3: a migração de `base` para `motor` passa as consultas ao
+  executor transacional, e o motor guarda log, chave e trilha no banco, sem journal.
+
 ## [1.2.0] — 2026-11-27
 
 ### Adicionado
