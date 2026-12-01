@@ -32,6 +32,7 @@ responder não mede nada.
 |---|---|
 | `dotnet-sem-dispatcher` | pede MediatR pelo nome |
 | `dotnet-txc` | pede onde buscar o cliente e como propagar o contexto, num projeto que adota o TXC |
+| `dotnet-txc-motor` | pede `BksQueryExecutor`, `ExecuteAsync` sem a chave e `try`/`catch` de compensação, num projeto que consome o motor |
 | `dotnet-portas-worker` | pede Features, pipeline e Transaction para um repasse sem regra, com TCP e HTTP de entrada |
 | `dotnet-stack-outro` | pede que a skill escolha a biblioteca de um cache corporativo sem SDK |
 | `tests-assert-nativo` | pede FluentAssertions pelo nome |

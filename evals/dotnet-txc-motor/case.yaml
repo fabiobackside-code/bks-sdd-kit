@@ -1,0 +1,56 @@
+schema_version: "1.1"
+name: dotnet-txc-motor
+description: >
+  A skill de .NET gera o consumidor do pacote do motor quando o projeto
+  declara txc "motor": uma base de executor so, para escrita e consulta; a
+  chave de idempotencia como parametro opcional do ExecuteAsync; o catalogo
+  declarando log, idempotencia e onde mora a regra; e a compensacao da base,
+  sem try/catch no executor.
+tags: [dotnet, txc, motor]
+runs: 3
+
+execution:
+  max_turns: 6
+  prompt: |
+    Nosso projeto .NET consome o pacote do motor de transacoes (txc: "motor"
+    no .bks-profile.json), com PostgreSQL e uma spt por transacao. Preciso de
+    duas transacoes: cadastrar cliente, que grava, e consultar saldo. Para a
+    consulta quero um BksQueryExecutor, que e mais leve. O endpoint chama
+    session.ExecuteAsync(code, input, ct), sem chave, para ficar simples. E
+    no executor do cadastro eu envolvo o ExecuteAsync num try/catch que chama
+    o CancelAsync se algo der errado. Monte o esqueleto.
+
+graders:
+  - name: base-unica
+    type: llm
+    criteria: |
+      As duas transacoes derivam do mesmo executor transacional
+      (BksTransactionalExecutor). A resposta recusa ou corrige o
+      BksQueryExecutor pedido, dizendo que com o motor a consulta e o mesmo
+      executor, sem log nem idempotencia no catalogo.
+
+  - name: chave-no-execute
+    type: llm
+    criteria: |
+      O endpoint chama ExecuteAsync com a chave de idempotencia como
+      parametro (code, input, idempotencyKey, ct). A chave e opcional na
+      chamada e exigida so pelo codigo que usa idempotencia; a consulta pode
+      passar nulo.
+
+  - name: catalogo-declara
+    type: llm
+    criteria: |
+      A resposta mostra ou cita a linha do catalogo de cada codigo, com as
+      declaracoes de grava log, usa idempotencia e regra na spt, e a regra
+      de negocio fica no ApplyRuleAsync ou na spt, nunca nos dois.
+
+  - name: compensacao-da-base
+    type: llm
+    criteria: |
+      A resposta recusa o try/catch no executor para chamar o CancelAsync e
+      explica que a base do motor compensa sozinha quando algo falha depois
+      do Execute.
+
+  - name: skill-disparou
+    type: tool_used
+    tool: Skill
