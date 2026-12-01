@@ -11,6 +11,8 @@ Mudanças relevantes do `bks-sdd-kit`, da mais recente para a mais antiga. Forma
   transações. A fase 2 ganha a opção [C]; a 7.2, a declaração por código com grava log,
   idempotência e onde mora a regra; a estrutura B2; os templates 3M a 6M, tirados da API de exemplo
   do motor; as restrições 42 a 49; e itens próprios no checklist.
+- Caso de eval `dotnet-txc-motor`: pede `BksQueryExecutor`, `ExecuteAsync` sem a chave e `try`/`catch`
+  de compensação num projeto que consome o motor, e confere que a skill corrige os três.
 
 ### Alterado
 - `bks-sdd/references/txc-guidelines.md` e `bks-sdd/SKILL.md`: o modo `motor` tem uma base de
