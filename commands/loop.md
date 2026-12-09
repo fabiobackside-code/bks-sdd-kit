@@ -10,6 +10,16 @@ GOAL padrão (ajuste por task):
   G3. todos os cenários do TEST-[feature].md cobertos
   G4. código respeita brain/engineering/ do projeto (calisthenics + hexagonal)
 
+TASK DE CORREÇÃO (item fix-N de um backlog do /bks:review ou do
+/bks:maintainability):
+  0. Antes de tudo, conferir se o achado existe no `local` citado.
+     SE não existe mais:
+       -> encerrar como NÃO REPRODUZ: registrar em sessions/ o que
+          foi lido e por que o achado sumiu, reportar e PARAR (OK).
+          Não reproduz conta como concluída e libera a onda seguinte.
+     SENÃO: o G3 passa a ser a `verificacao` do item, e só os
+     arquivos do campo `arquivos` podem mudar.
+
 PROTOCOLO:
   tentativa = 1
   ENQUANTO tentativa <= 4:
@@ -26,5 +36,7 @@ PROTOCOLO:
        falhou, erro exato, o que foi tentado nas 4 rodadas e a
        pergunta objetiva que você precisa que EU responda.
 
-PROIBIDO: 5ª tentativa, relaxar o goal, ou marcar como concluído
-com teste falhando.
+DESFECHOS: passou, bloqueada (BLOQUEIO gerado) ou não reproduz.
+
+PROIBIDO: 5ª tentativa, relaxar o goal, marcar como concluído
+com teste falhando, ou "corrigir" achado que não reproduz.

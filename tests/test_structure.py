@@ -308,6 +308,31 @@ def test_invariants():
     check('/bks:canonize sugere o /bks:maintainability',
           '/bks:maintainability' in read('commands', 'canonize.md'))
 
+    for name in ('inventory', 'estimate', 'map', 'run start', 'run done', 'run show'):
+        check('/bks:maintainability usa app_map.py %s' % name, 'app_map.py %s' % name in command)
+    check('/bks:maintainability valida o backlog', 'backlog.py check' in command)
+    check('/bks:maintainability aceita --resume', '--resume' in command)
+    review = read('commands', 'review.md')
+    check('/bks:review tira a rota do app_map.py', 'app_map.py route' in review)
+    check('/bks:review monta as ondas do backlog',
+          'backlog.py check' in review and 'backlog.py waves' in review)
+    check('/bks:loop tem o desfecho não reproduz', 'NÃO REPRODUZ' in read('commands', 'loop.md'))
+    skill = read(*maint + ('SKILL.md',))
+    check('bks-maintainability-review usa o inventário e o mapa por script',
+          'app_map.py inventory' in skill and 'app_map.py map' in skill)
+    check('template do parecer cita o backlog',
+          '{{ARQUIVO_BACKLOG}}' in read(*maint + ('assets', 'template-parecer.html')))
+
+    for script in ('app_map.py', 'backlog.py'):
+        try:
+            ast.parse(read('scripts', script))
+            parsed = True
+        except SyntaxError:
+            parsed = False
+        check('scripts/%s é Python válido' % script, parsed)
+        check('scripts/%s tem teste' % script,
+              os.path.isfile(os.path.join(ROOT, 'tests', 'test_' + script)))
+
 
 def test_profiles():
     print('\nperfis de projeto')

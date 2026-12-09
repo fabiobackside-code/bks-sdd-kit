@@ -16,7 +16,7 @@ empacotamento existe para dar a essas peças uma única fonte da verdade, versio
 skills/             skills, cada uma com SKILL.md + references/
 commands/           slash commands
 agents/             subagentes com papel e modelo declarados
-scripts/            utilitarios chamados pelas skills (medição de custo)
+scripts/            utilitários sem modelo chamados pelos comandos: custo, mapa da aplicação, backlog
 hooks/              guardas executáveis de regra
 evals/              suites de eval das skills, um diretório por caso
 docs/               está documentação
@@ -363,6 +363,12 @@ rubrica, com confiança baixa. Cofre de credenciais e OpenShift saíram do núcl
 O `/bks:canonize` sugere o comando no fim quando `app/` tem código. Antes disso, não há aplicação
 para avaliar, e a sugestão seria ruído.
 
+O que se mede sem modelo vem de script. Inventário, mapa, estimativa e retomada saem do
+`scripts/app_map.py`, e o parecer começa do mapa medido, não de uma leitura livre do código.
+O comando grava o estado da execução em `outputs/maintainability/run.json`, aplicação por
+aplicação, e o `--resume` continua de onde parou. Uma sessão que cai no quarto de seis pareceres
+não paga de novo os três primeiros.
+
 ### A `bks-daiwl` tem repositório próprio, e o kit carrega uma cópia fixada
 
 A `bks-daiwl` evoluiu do `/bks:maintainability`, mas mede outra coisa. O `/bks:maintainability`
@@ -445,6 +451,46 @@ para que uma nota baixa diga se o problema é o código ou a régua.
 O nível existe porque o repertório inteiro de quem orienta o time não é o do pleno. Uma prática
 que o mantenedor domina, como concorrência manual ou base genérica de pipeline, conta contra
 em código de negócio e é neutra quando isolada e documentada.
+
+### O mapa da aplicação sai de script, e o backlog é formato de máquina
+
+A ideia veio do plugin `cartographer`, avaliado e não adotado porque não lê C# nem SQL. Seis
+ideias dele entraram no kit.
+
+**Fase determinística antes do modelo.** O `scripts/app_map.py` monta o inventário de `app/`, o
+grafo entre projetos (ou entre objetos SQL) e as violações que se verificam por regra: dispatcher,
+domínio referenciando adapter, domínio importando infraestrutura. O modelo recebe isso pronto e
+gasta a leitura no que só ele julga. As violações e os totais do mapa contam como medidos no
+parecer, o que sobe a confiança sem custo de token. O mapa cobre .NET e SQL, as stacks que têm
+critérios; as outras continuam montando o mapa à mão, marcado como estimado.
+
+**Custo antes de gastar.** `app_map.py estimate` e a estimativa da `route` mostram tokens e custo
+pelo `scripts/pricing.json` antes de qualquer agente rodar. É um teto sem cache, para decidir, não
+para cobrar. Modelo sem preço na tabela aparece como "preço desconhecido", nunca com preço chutado.
+
+**Rota da revisão por script.** O `/bks:review` segmenta o diff com `app_map.py route`: domínio,
+porta, adapter de entrada, adapter de banco, SQL e arquivo de projeto chamam o `reviewer`;
+documentação chama a revisão de escrita. A "Área sensível" do manifesto continua conferida na
+sessão, porque o script só vê o caminho do arquivo e o manifesto diz o que o projeto considera
+sensível.
+
+**Backlog `fix-N` preso a arquivo.** O achado que pede correção vira um bloco `fix-N` com
+prioridade de P0 (crítico) a P3 (cosmético), os arquivos que a correção altera, o local e a verificação. O formato está
+em `skills/bks-maintainability-review/references/backlog.md`, e o `scripts/backlog.py check`
+recusa o bloco incompleto. O mesmo formato serve ao parecer de manutenibilidade e aos bloqueantes
+do `/bks:review`, porque os dois terminam no mesmo lugar: uma task de correção do `/bks:loop`.
+
+**Ondas sem arquivo repetido.** O `backlog.py waves` põe cada item na primeira onda que não toca
+nenhum dos seus arquivos e tem menos de quatro itens. Itens da mesma onda podem ser corrigidos em
+qualquer ordem sem conflito de diff.
+
+**"Não reproduz" é desfecho.** A task de correção confere primeiro se o achado ainda existe no
+local citado. Se o código mudou e o problema sumiu, ela encerra como "não reproduz", com evidência,
+e conta como concluída. Sem esse desfecho, o loop teria de escolher entre bloquear por nada e
+inventar uma correção.
+
+Os scripts não chamam modelo, não leem o vault e têm teste próprio em `tests/test_app_map.py` e
+`tests/test_backlog.py`.
 
 ## Consumidores
 
