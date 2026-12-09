@@ -11,6 +11,8 @@ in Portuguese or English.*
 3. Rode a suíte estrutural, que é rápida e não custa crédito:
    ```
    python tests/test_structure.py
+   python tests/test_app_map.py
+   python tests/test_backlog.py
    bash hooks/tests/run.sh
    ```
 4. Se mudou o comportamento de uma skill, rode o caso de eval correspondente e cole o **delta**

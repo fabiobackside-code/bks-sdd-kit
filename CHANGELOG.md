@@ -4,6 +4,29 @@ Mudanças relevantes do `bks-sdd-kit`, da mais recente para a mais antiga. Forma
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.4.0] — 2026-12-09
+
+### Adicionado
+- `scripts/app_map.py`: inventário de `app/`, mapa de cada aplicação (.NET e SQL) com grafo em
+  Mermaid e violações medidas (dispatcher, domínio referenciando adapter, domínio importando
+  infraestrutura), estimativa de tokens e custo, rota da revisão por segmento do diff e estado da
+  execução para retomada. Roda sem modelo.
+- `scripts/backlog.py`: valida o backlog de correção no formato `fix-N` (`check`) e monta ondas
+  sem arquivo repetido, com no máximo quatro itens (`waves`).
+- `bks-maintainability-review/references/backlog.md`: o formato `fix-N` e a régua de P0 (crítico) a P3 (cosmético). Cada
+  parecer sai com um `.backlog.md` ao lado, citado na seção 6 do HTML.
+- `tests/test_app_map.py` e `tests/test_backlog.py`, e checagens na suíte estrutural de que os
+  comandos usam os scripts.
+
+### Alterado
+- `/bks:maintainability`: inventário, estimativa e mapa por script antes do parecer; estado da
+  execução por aplicação e argumento `--resume`, que pula o que já tem parecer.
+- `/bks:review`: o `reviewer` é chamado pela rota do `app_map.py`, com a estimativa colada antes;
+  a área sensível do manifesto continua conferida na sessão. Achado crítico vira backlog `fix-N`,
+  e as ondas do `backlog.py` ordenam as correções.
+- `/bks:loop`: task de correção confere primeiro se o achado existe; "não reproduz" é desfecho
+  válido e conta como concluída.
+
 ## [1.3.0] — 2026-12-01
 
 ### Adicionado
