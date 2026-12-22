@@ -603,7 +603,28 @@ def test_tests_cover_delivered_code():
           and 'Excluir no `sonar-project.properties`' not in sonar)
     tests_skill = read('skills', 'bks-tests', 'SKILL.md')
     check('a bks-tests sem peça que só o harness tem',
-          not any(x in tests_skill for x in ('bkhar', 'recovery.py', 'secret_guard', 'LayerDependencyTests')))
+          not any(x in tests_skill for x in ('bkhar', 'recovery.py', 'secret_guard')))
+
+
+def test_architecture_tests():
+    print('\nteste de arquitetura fixo por stack')
+    for stack, target in (('dotnet', 'LayerDependencyTests'), ('go', 'internal/architecture_test.go'),
+                          ('typescript', 'tests/architecture.test.ts')):
+        skill = 'bks-%s-solutions' % stack
+        ref_path = os.path.join(ROOT, 'skills', skill, 'references', 'architecture-tests.md')
+        check('%s tem references/architecture-tests.md' % skill, os.path.isfile(ref_path))
+        ref = read('skills', skill, 'references', 'architecture-tests.md') if os.path.isfile(ref_path) else ''
+        check('%s: a referência sem código de regra nem nome do harness' % skill,
+              not re.search(r'\b(?:COD|SEC)-\d{2}\b', ref) and 'bkhar' not in ref.lower())
+        check('%s: a referência barra SQL montado com texto' % skill, 'SQL só com parâmetro' in ref
+              or 'SQL parametrizado' in ref)
+        skill_text = read('skills', skill, 'SKILL.md')
+        check('%s exige %s da referência' % (skill, target),
+              'architecture-tests.md' in skill_text and target in skill_text)
+        check('bks-tests cita %s' % target, target in read('skills', 'bks-tests', 'SKILL.md'))
+    check('a prova dos testes de arquitetura existe', os.path.isfile(os.path.join(ROOT, 'tests', 'test_arch_sensors.py')))
+    for doc in ('CLAUDE.md', 'README.md', 'README.pt-BR.md'):
+        check('%s cita tests/test_arch_sensors.py' % doc, 'test_arch_sensors.py' in read(doc))
 
 
 def main():
@@ -612,7 +633,7 @@ def main():
                test_agents,
                test_hooks, test_invariants, test_profiles, test_renderers,
                test_evals, test_public_hygiene, test_severity_marks,
-               test_canonize_reads_all_input, test_tests_cover_delivered_code):
+               test_canonize_reads_all_input, test_tests_cover_delivered_code, test_architecture_tests):
         fn()
 
     print('\n%d verificacoes, %d falhas' % (checks, len(failures)))

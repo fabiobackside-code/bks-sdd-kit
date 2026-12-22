@@ -24,9 +24,10 @@ importam.
   cumpre.
 - **Integração só onde há adapter de banco ou de fila**, contra o recurso real em container
   (Testcontainers), nunca contra mock do repositório.
-- **Arquitetura: sem scanner próprio.** Não se escreve teste que varre o código atrás de regra
-  de camada. A regra de camada fica com a revisão (`/bks:review`) e com o hook `no_dispatcher` do
-  kit.
+- **Arquitetura: um arquivo fixo do kit.** O teste de camadas da skill da stack
+  (`LayerDependencyTests` em .NET, `internal/architecture_test.go` em Go,
+  `tests/architecture.test.ts` em TypeScript) é copiado como está. Não se acrescenta caso a ele por
+  decisão do projeto, e não se escreve scanner próprio; o que ele não alcança fica com a revisão.
 
 Não vira código de teste:
 
@@ -107,8 +108,8 @@ sob Apache 2.0. Não substitua por Shouldly nem equivalente.
 ## Solution .NET — o que esta skill entrega
 
 1. Análise da estrutura da solution e do que já existe de teste
-2. Um projeto único de testes xUnit, em `tests/`, organizado em `Unit/`, `Integration/` e
-   `Shared/`
+2. Um projeto único de testes xUnit, em `tests/`, organizado em `Unit/`, `Integration/`,
+   `Architecture/` e `Shared/`
 3. Os testes das regras de negócio e dos adapters de banco ou de fila
 4. A cobertura gerada em OpenCover para o SonarQube
 5. O passo do SonarQube no pipeline, com o quality gate esperando o resultado
@@ -124,6 +125,7 @@ src/
 └── [ProjectName2]/
 tests/
 └── [SolutionName].Tests/     <- aqui
+    ├── Architecture/         <- só o LayerDependencyTests do kit
     └── Shared/               <- builders, fixtures, helpers
 ```
 

@@ -3,7 +3,7 @@
 ### **Passo 2.1: Decisão - Criar Novo ou Melhorar Existente**
 
 **IMPORTANTE:** O projeto de testes fica em `tests/[SolutionName].Tests/`, ao lado de `src/`, e
-entra na mesma solution.
+entra na mesma solution. A suíte de arquitetura fica dentro dele, em `Architecture/`.
 
 **SE não existe projeto de testes COM xUnit:**
 
@@ -34,7 +34,7 @@ ls -la src/ tests/
 Ação recomendada:
 1. Criar NOVO projeto consolidado em tests/[SolutionName].Tests/
 2. Migrar testes existentes para estrutura unificada
-3. Organizar em pastas Unit/, Integration/ e Shared/
+3. Organizar em pastas Unit/, Integration/, Shared/ e Architecture/
 4. Remover projetos antigos após migração
 
 Deseja prosseguir com a consolidação? [aguardar confirmação]
@@ -96,6 +96,7 @@ mkdir -p Unit/Domain/Services          # padrão direto
 mkdir -p Unit/Application/Pipeline     # só com txc: "base"
 mkdir -p Unit/Adapters/Inbound
 mkdir -p Unit/Adapters/Outbound
+mkdir -p Architecture
 
 # Estrutura Integration
 mkdir -p Integration/API
@@ -129,6 +130,8 @@ src/
     │   └── Adapters/
     │       ├── Inbound/
     │       └── Outbound/
+    │
+    ├── Architecture/               # TESTES DE ARQUITETURA (dependência entre camadas)
     │
     ├── Integration/                # TESTES DE INTEGRAÇÃO (Testcontainers, tecnologia real)
     │   ├── API/

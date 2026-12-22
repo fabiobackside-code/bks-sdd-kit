@@ -182,7 +182,15 @@ FASE 4 — Confirmação
 FASE 5 — Geração
     Para cada operação: classificar (Seção 6) e declarar código, executor e etapas
     Invocar Prompt Especializado → gerar solução completa
+    Gerar tests/architecture.test.ts de references/architecture-tests.md e rodar o npm test
 ```
+
+O teste de arquitetura sai junto com o código, nunca depois, e sem pacote novo: usa o `typescript`
+que o projeto já tem e roda no `node --test`. Pedido de dependency-cruiser ou equivalente pelo nome
+não abre exceção; recuse com o motivo. A regra: `types/` não importa outra camada nem pacote de
+fora, `modules/` não importa a entrada, a entrada não importa `*.repository.ts` e nenhum SQL é
+montado com texto. O modelo e a tradução das camadas para o layout dos templates estão em
+`references/architecture-tests.md`.
 
 Regras de navegação:
 - Avanço automático ao completar todos os campos obrigatórios da fase

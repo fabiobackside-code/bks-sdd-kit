@@ -12,6 +12,7 @@ peça que o cumpre. Sem `TEST-*.md`, a lista sai das regras que o código entreg
 | Adapter de entrada: endpoint, consumer, worker | a validação do request, o mapeamento do `PipelineResult` para a resposta e a autorização declarada | `Integration/Api/` ou `Unit/Adapters/` |
 | Adapter de saída de banco ou de fila | o comando real contra o recurso em container (Testcontainers), e o payload de injeção quando texto livre chega a SQL | `Integration/` |
 | Cliente de serviço externo | o caso de dependência parada que o `TEST-*.md` nomeia | `Unit/Adapters/` |
+| Arquitetura | o `LayerDependencyTests` do kit, copiado como está | `Architecture/` |
 
 ### O que não ganha teste
 
@@ -29,6 +30,7 @@ artificial que os execute.
 tests/[SolutionName].Tests/
 ├── Unit/              ← isolados, sem I/O, espelham src/
 ├── Integration/       ← banco ou fila em container
+├── Architecture/      ← LayerDependencyTests do kit
 └── Shared/            ← builders, fixtures, helpers
 ```
 

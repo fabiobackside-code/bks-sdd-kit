@@ -143,6 +143,7 @@ python tests/test_structure.py
 python tests/test_app_map.py
 python tests/test_backlog.py
 python tests/test_context_intake.py
+python tests/test_arch_sensors.py
 bash hooks/tests/run.sh
 ```
 
