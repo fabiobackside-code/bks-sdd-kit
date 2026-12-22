@@ -3,7 +3,7 @@
 ### **Passo 2.1: Decisão - Criar Novo ou Melhorar Existente**
 
 **IMPORTANTE:** O projeto de testes fica em `tests/[SolutionName].Tests/`, ao lado de `src/`, e
-entra na mesma solution. A suíte de arquitetura fica dentro dele, em `Architecture/`.
+entra na mesma solution.
 
 **SE não existe projeto de testes COM xUnit:**
 
@@ -34,7 +34,7 @@ ls -la src/ tests/
 Ação recomendada:
 1. Criar NOVO projeto consolidado em tests/[SolutionName].Tests/
 2. Migrar testes existentes para estrutura unificada
-3. Organizar em pastas Unit/, Integration/, Shared/ e Architecture/
+3. Organizar em pastas Unit/, Integration/ e Shared/
 4. Remover projetos antigos após migração
 
 Deseja prosseguir com a consolidação? [aguardar confirmação]
@@ -62,14 +62,14 @@ if [ -d "src/[SolutionName].Tests" ]; then
     dotnet add reference ../../src/[ProjectName1]/[ProjectName1].csproj
     cd ../..
 
-    echo "✅ Projeto movido de src/ para tests/"
+    echo "Projeto movido de src/ para tests/"
 fi
 ```
 
 **SE existe mas NÃO é xUnit:**
 
 ```markdown
-**ATENÇÃO:** Projeto de testes usa [NUnit/MSTest].
+**Atenção:** Projeto de testes usa [NUnit/MSTest].
 
 Opções:
 1. Migrar para xUnit (recomendado)
@@ -80,7 +80,7 @@ Decisão: [aguardar input do usuário]
 
 ### **Passo 2.2: Criar Estrutura Interna Organizada**
 
-Criar estrutura de pastas DENTRO do projeto único em src/:
+Criar estrutura de pastas dentro do projeto único em tests/:
 
 ```bash
 cd tests/[SolutionName].Tests
@@ -90,12 +90,11 @@ mkdir -p Unit
 mkdir -p Integration
 mkdir -p Shared
 
-# Estrutura Unit - espelha o projeto principal
-mkdir -p Unit/Domain/Core/Entities
-mkdir -p Unit/Domain/Core/ValueObjects
-mkdir -p Unit/Domain/Core/Aggregates
-mkdir -p Unit/Application/UseCases
-mkdir -p Unit/Application/Services
+# Estrutura Unit - espelha o projeto principal (bks-dotnet-solutions)
+mkdir -p Unit/Domain/Core/Models
+mkdir -p Unit/Domain/Services          # padrão direto
+mkdir -p Unit/Application/Pipeline     # só com txc: "base"
+mkdir -p Unit/Adapters/Inbound
 mkdir -p Unit/Adapters/Outbound
 
 # Estrutura Integration
@@ -117,25 +116,21 @@ cd ../..
 ```
 src/
 ├── [ProjectName1]/
-└── [ProjectName2]/
-tests/
+├── [ProjectName2]/
 └── [SolutionName].Tests/          ← PROJETO DE TESTES AQUI
     ├── Unit/                       # TESTES UNITÁRIOS
     │   ├── Domain/
     │   │   ├── Core/
-    │   │   │   ├── Entities/
-    │   │   │   ├── ValueObjects/
-    │   │   │   └── Aggregates/
-    │   │   └── Exceptions/
-    │   ├── Application/
-    │   │   ├── UseCases/
-    │   │   ├── Services/
-    │   │   └── Validators/
+    │   │   │   └── Models/             # aggregates, entidades, Value Objects
+    │   │   └── Services/               # padrão direto: o {Entidade}Service com a regra
+    │   ├── Application/                # só com txc: "base"
+    │   │   ├── Pipeline/
+    │   │   └── {Contexto}/             # ApplyRule com valores; executor pela sessão
     │   └── Adapters/
     │       ├── Inbound/
     │       └── Outbound/
     │
-    ├── Integration/                # TESTES DE INTEGRAÇÃO
+    ├── Integration/                # TESTES DE INTEGRAÇÃO (Testcontainers, tecnologia real)
     │   ├── API/
     │   │   ├── Controllers/
     │   │   └── Endpoints/
@@ -146,7 +141,6 @@ tests/
     │       ├── Cache/
     │       └── MessageBus/
     │
-    ├── Architecture/               # REGRAS DE ARQUITETURA COMO TESTE
     └── Shared/                     # RECURSOS COMPARTILHADOS
         ├── Builders/               # Test Data Builders
         ├── Fixtures/               # xUnit Fixtures
@@ -156,7 +150,7 @@ tests/
 
 ### **Passo 2.3: Instalar Pacotes Essenciais**
 
-Para o projeto de teste ÚNICO em src/, garantir que tenha:
+Para o projeto de teste ÚNICO em tests/, garantir que tenha:
 
 ```bash
 cd tests/[SolutionName].Tests
@@ -178,7 +172,8 @@ dotnet add package Bogus --version 35.4.0
 
 # Para testes de integração
 dotnet add package Microsoft.AspNetCore.Mvc.Testing --version 8.0.0
-dotnet add package Microsoft.EntityFrameworkCore.InMemory --version 8.0.0
+# Banco real em container, um pacote conforme a porta de saída (sem banco em memória)
+dotnet add package Testcontainers.PostgreSql   # ou Testcontainers.MsSql
 
 # Voltar ao root
 cd ../..
@@ -198,19 +193,13 @@ Adicionar ao arquivo `tests/[SolutionName].Tests/[SolutionName].Tests.csproj`:
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
     
-    <!-- Configurações de Cobertura -->
-    <CollectCoverage>true</CollectCoverage>
-    <CoverletOutputFormat>cobertura,json,lcov,opencover</CoverletOutputFormat>
-    <CoverletOutput>./TestResults/</CoverletOutput>
+    <!-- Cobertura em OpenCover, o formato que o SonarScanner lê; sem limiar no projeto -->
+    <CoverletOutputFormat>opencover</CoverletOutputFormat>
+    <CoverletOutput>./TestResults/coverage.opencover.xml</CoverletOutput>
     <!-- Excluir o próprio projeto de testes e, se houver, os projetos de infraestrutura (<PADRAO>) -->
     <Exclude>[*.Tests]*,[*<PADRAO>*]*</Exclude>
     <ExcludeByAttribute>Obsolete,GeneratedCode,CompilerGenerated,ExcludeFromCodeCoverage</ExcludeByAttribute>
     <ExcludeByFile>**/*.Designer.cs,**/*.g.cs,**/*.g.i.cs,**/<PADRAO>*/**</ExcludeByFile>
-
-    <!-- Thresholds de Cobertura - 90% -->
-    <Threshold>90</Threshold>
-    <ThresholdType>line,branch,method</ThresholdType>
-    <ThresholdStat>total</ThresholdStat>
   </PropertyGroup>
 
   <!-- Resto do arquivo... -->
