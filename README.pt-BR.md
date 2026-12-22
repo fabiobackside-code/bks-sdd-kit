@@ -52,7 +52,7 @@ cada skill tem um caso de eval que mede se ela muda a decisão do agente.
 | Comando | O que faz |
 |---|---|
 | `/bks:brain` | Retoma a sessão: quem você é, onde parou, próximo passo |
-| `/bks:new-project` | Cria projeto novo com a estrutura canônica — único ponto de entrada |
+| `/bks:new-project` | Cria projeto novo com a estrutura canônica — único ponto de entrada; com `--from <pasta>`, parte do material de contexto (md, htm, pdf), sugere nomes e aponta lacunas |
 | `/bks:note` | Escreve nota viva em `docs/input/notas/` do projeto |
 | `/bks:ingest` | Ingere conhecimento para a base transversal em `knowledge/` do vault |
 | `/bks:canonize` | Consolida pesquisa e design num contexto canônico único |

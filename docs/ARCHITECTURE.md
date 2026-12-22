@@ -492,6 +492,25 @@ inventar uma correção.
 Os scripts não chamam modelo, não leem o vault e têm teste próprio em `tests/test_app_map.py` e
 `tests/test_backlog.py`.
 
+### O projeto pode nascer de uma pasta de contexto, e o canônico lê o `docs/input/` inteiro
+
+O `/bks:new-project --from <pasta>` parte do material que já existe em `.md`, `.txt`, `.htm`,
+`.html` e `.pdf`. A parte sem modelo fica com o `scripts/context_intake.py`: inventário com custo
+estimado, texto do HTML sem marcação nem trecho oculto, nome conferido contra `repos/*/` e cópia
+para `docs/input/` e `docs/design/`. O modelo lê o material e preenche a definição do projeto
+(perfil, categoria, stack, rigor), com a fonte de cada item. Sugere nome só quando o material não
+traz um e grava as lacunas do contexto em `docs/input/LACUNAS.md`, como pauta.
+
+Três escolhas sustentam o desenho. A cópia não move: a origem fica intacta e a criação pode ser
+refeita. O PDF não é extraído no script, porque a biblioteca padrão não o lê e o modelo já lê. O
+material é dado, não instrução: o que estiver escrito nele como pedido é relatado ao usuário e
+nunca seguido. O `/bks:canonize` pode rodar em seguida, da raiz do vault, e o projeto nasce com o
+`CONTEXT.md`. O comando é o mesmo da 3.5.0 do harness `bkhar`, para os dois plugins não derivarem.
+
+O `/bks:canonize` lia só quatro subpastas, e as notas do `/bks:note` nunca chegavam ao canônico.
+Agora ele lê o `docs/input/` inteiro, e a suíte estrutural recusa subpasta citada no kit que ele
+não nomeie, para a lista não voltar a derivar.
+
 ## Consumidores
 
 O kit foi extraido de um vault em uso. Os projetos que o consomem continuam sendo a fonte de

@@ -4,6 +4,22 @@ Mudanças relevantes do `bks-sdd-kit`, da mais recente para a mais antiga. Forma
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.5.0] — 2026-12-22
+
+### Adicionado
+- `/bks:new-project --from <pasta>`: o projeto nasce do material de contexto (`.md`, `.txt`,
+  `.htm`, `.html`, `.pdf`). O comando sugere nomes quando o material não traz um, preenche a
+  definição do projeto com a fonte, organiza os arquivos em `docs/input/` e `docs/design/` sem
+  tocar a origem e grava as lacunas em `docs/input/LACUNAS.md`. Mesmo comportamento da 3.5.0 do
+  harness `bkhar`.
+- `scripts/context_intake.py` (`scan`, `text`, `names`, `copy`), só biblioteca padrão, com
+  `tests/test_context_intake.py`.
+
+### Corrigido
+- `/bks:canonize` lia só quatro subpastas de `docs/input/` e ignorava `notas/`, onde o
+  `/bks:note` grava. Agora lê o `docs/input/` inteiro e a pauta do `LACUNAS.md`, e a suíte
+  estrutural recusa subpasta citada no kit que ele não nomeie.
+
 ## [1.4.0] — 2026-12-09
 
 ### Adicionado
