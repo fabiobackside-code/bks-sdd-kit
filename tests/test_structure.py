@@ -604,6 +604,9 @@ def test_tests_cover_delivered_code():
     tests_skill = read('skills', 'bks-tests', 'SKILL.md')
     check('a bks-tests sem peça que só o harness tem',
           not any(x in tests_skill for x in ('bkhar', 'recovery.py', 'secret_guard')))
+    sdd = read('skills', 'bks-sdd', 'SKILL.md')
+    check('a bks-sdd entrega a convenção de comentário ao hook, sem CommentBudgetTests',
+          'CommentBudgetTests' not in sdd and '`comment_budget`' in sdd and 'severidade ()' not in sdd)
 
 
 def test_architecture_tests():

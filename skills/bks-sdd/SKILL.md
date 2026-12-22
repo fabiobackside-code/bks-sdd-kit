@@ -1643,11 +1643,11 @@ automático [`memory/documentação.md`].
   linhas (o que quebra, sem ponteiro para documento)
 - **sai:** decisão, trade-off, histórico, comparação com implementação anterior — vive no
   `ARCHITECTURE.md`
-- **proibido:** marca de severidade () em comentário; **bloco acima de 5 linhas**
+- **proibido:** marca de severidade em comentário; **bloco acima de 5 linhas**
 
-> **Regra sem guarda executável é intenção.** Onde a stack permitir, a verificação de comentário
-> deve virar **teste de arquitetura** no projeto — não checagem manual a cada task. Referência:
-> `CommentBudgetTests`, de um SDK de segurança deste método (dois testes: bloco acima do teto, marca de severidade).
+> **Regra sem guarda executável é intenção.** A convenção de comentário é guardada pelo hook
+> `comment_budget` do kit, na escrita da sessão, não por teste no projeto. O projeto de testes fica
+> para o código entregue e para o teste de camadas fixo da skill da stack.
 
 ---
 
