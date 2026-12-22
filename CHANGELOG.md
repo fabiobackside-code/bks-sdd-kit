@@ -4,6 +4,13 @@ Mudanças relevantes do `bks-sdd-kit`, da mais recente para a mais antiga. Forma
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.7.1] — 2026-12-22
+
+### Corrigido
+- `bks-sdd`: a convenção de comentário fica com o hook `comment_budget`. Sai a recomendação do
+  `CommentBudgetTests`, que a `1.6.0` tirou das outras skills, e o parêntese vazio deixado pela
+  remoção da marca de severidade.
+
 ## [1.7.0] — 2026-12-22
 
 ### Adicionado
