@@ -136,6 +136,7 @@ resolve, comando documentado que existe, guarda declarado que compila. Roda sem 
 python tests/test_structure.py
 python tests/test_app_map.py
 python tests/test_backlog.py
+python tests/test_context_intake.py
 bash hooks/tests/run.sh
 ```
 

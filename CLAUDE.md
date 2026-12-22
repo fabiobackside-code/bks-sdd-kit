@@ -42,8 +42,8 @@ plugin ser reinstalado ou atualizado.
 
 `python tests/test_structure.py` — o arquivo continua íntegro. Roda em segundos, sem custo.
 
-Mudança em `scripts/app_map.py` ou `scripts/backlog.py` pede também `python tests/test_app_map.py`
-e `python tests/test_backlog.py`.
+Mudança em `scripts/app_map.py`, `scripts/backlog.py` ou `scripts/context_intake.py` pede também
+`python tests/test_app_map.py`, `python tests/test_backlog.py` e `python tests/test_context_intake.py`.
 
 Mudança de comportamento de skill pede também `claude plugin eval .`, que custa crédito. O número
 que importa não é o score: é o **delta** entre o braço `with` e o `without`.
