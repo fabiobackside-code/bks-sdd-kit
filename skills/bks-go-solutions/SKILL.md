@@ -41,6 +41,8 @@ código — ele é pré-requisito, não leitura complementar.
 - Nunca declare interface no pacote que a implementa — a interface pertence ao consumidor
 - Nunca use container de DI por reflexão (`dig`, `fx`) — wiring manual em `main.go`
 - Nunca use biblioteca de asserção em teste — `testing` da stdlib, table-driven
+- Nunca gere o esqueleto sem `internal/architecture_test.go`, nem use arch-go ou outro módulo para
+  ele: o teste usa só `go/parser` da stdlib. Pedido pelo nome não abre exceção; recuse com o motivo
 - Nunca gere adapter que não foi pedido — deixe `// TODO: configurar Kafka` no lugar
 - Nunca misture as formas: o projeto é padrão direto ou TXC (VC-6), nunca os dois
 - Com TXC, nunca crie o seed no adapter nem encadeie passo fora do `txc` — o adapter preenche o
@@ -237,5 +239,8 @@ Geração sem nada disso não vira página.
 12. Com TXC: adapter só preenche o `txc.Call` e chama o `txc.Op`; nenhum seed criado fora do `txc`
 13. Com TXC: toda escrita em `txc.NewTransaction` com `IdempotencyStore`; dado entre passos por
     retorno tipado, sem campo mutável nem ponteiro para o seed
+14. `internal/architecture_test.go` gerado de `references/architecture-tests.md` e verde: contexto
+    sem import de adapter, adapter sem import de outro adapter, nenhum `Result[T]` e SQL só com
+    parâmetro
 
 </context>

@@ -15,6 +15,7 @@ tests/
 └── [SolutionName].Tests/        ← PROJETO DE TESTES
     ├── Unit/                    ← Testes unitários
     ├── Integration/             ← Testes de integração
+    ├── Architecture/            ← LayerDependencyTests do kit
     └── Shared/                  ← Recursos compartilhados
 ```
 

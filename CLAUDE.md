@@ -45,6 +45,10 @@ plugin ser reinstalado ou atualizado.
 Mudança em `scripts/app_map.py`, `scripts/backlog.py` ou `scripts/context_intake.py` pede também
 `python tests/test_app_map.py`, `python tests/test_backlog.py` e `python tests/test_context_intake.py`.
 
+Mudança em `skills/bks-*-solutions/references/architecture-tests.md` pede também
+`python tests/test_arch_sensors.py`: monta um projeto mínimo por stack, prova que o limpo passa e
+que a violação plantada é barrada. Stack sem toolchain na máquina é pulada com aviso.
+
 Mudança de comportamento de skill pede também `claude plugin eval .`, que custa crédito. O número
 que importa não é o score: é o **delta** entre o braço `with` e o `without`.
 

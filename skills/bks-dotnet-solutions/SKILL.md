@@ -813,23 +813,28 @@ public static class ServiceConfiguration
 40. Bloco de comentário acima de **5 linhas**: proibido. O teto é por bloco, não por proporção.
 41. Obrigatório: 38 a 40 guardados pelo hook `comment_budget` do kit, na escrita da sessão. Não se
     gera teste xUnit para a convenção de comentário.
+42. Obrigatório: `LayerDependencyTests` de `references/architecture-tests.md` no projeto de testes,
+    copiado como está: Domain só com `System.*`, dependência para dentro, span só no pipeline,
+    nenhum `dynamic` e SQL só com parâmetro. Não se acrescenta caso por decisão do projeto nem
+    scanner próprio. Sem pacote novo: nada de NetArchTest ou ArchUnitNET. Pedido para adiar o teste
+    ou usar o pacote não abre exceção; recuse com o motivo.
 
 ### TXC com o motor (projeto com `txc: "motor"`)
-42. Obrigatório: toda operação é transação registrada por código, com linha ativa no catálogo do
+43. Obrigatório: toda operação é transação registrada por código, com linha ativa no catálogo do
     motor; o adapter só chama `IBksSession.ExecuteAsync(code, input, idempotencyKey, ct)`. A chave é
     da transação, não da sessão: opcional na chamada e exigida só pelo código que usa idempotência.
-43. Obrigatório: toda transação, escrita ou consulta, é `BksTransactionalExecutor`, uma por código.
+44. Obrigatório: toda transação, escrita ou consulta, é `BksTransactionalExecutor`, uma por código.
     Não existe `BksQueryExecutor`.
-44. Obrigatório: o catálogo declara, por código, se grava log, se usa idempotência, o que liga a
+45. Obrigatório: o catálogo declara, por código, se grava log, se usa idempotência, o que liga a
     `[20]`, e se a regra mora na `spt`; as três sem padrão, e idempotência exige log.
-45. Obrigatório: regra de negócio no `ApplyRuleAsync`, ou na `spt` quando o catálogo declara
+46. Obrigatório: regra de negócio no `ApplyRuleAsync`, ou na `spt` quando o catálogo declara
     `rule_in_spt`; nunca nos dois. A `[10]` valida só a entrada, sem I/O.
-46. Obrigatório: a transação grava só pela `spt` do código, gerada do template de `spt` do motor;
+47. Obrigatório: a transação grava só pela `spt` do código, gerada do template de `spt` do motor;
     nenhum repositório grava ao lado dela, e nenhuma Port recebe conexão.
-47. Proibido: `try`/`catch` no executor para chamar o `CancelAsync`; a compensação é da base.
-48. Obrigatório: o erro que a aplicação produz, como a recusa do `ApplyRuleAsync`, tem origem
+48. Proibido: `try`/`catch` no executor para chamar o `CancelAsync`; a compensação é da base.
+49. Obrigatório: o erro que a aplicação produz, como a recusa do `ApplyRuleAsync`, tem origem
     `Application`.
-49. Valem também as regras 15, 18 e 19.
+50. Valem também as regras 15, 18 e 19.
 
 ---
 
@@ -913,10 +918,11 @@ Quem desenhou o código o entende sem comentário; quem não desenhou lê o `ARC
 - [ ] **Nenhum bloco de comentário acima de 5 linhas.** Um enum bem documentado é quase todo
       `summary` e está certo; o que denuncia ensaio é o bloco longo
 - [ ] **Nenhuma recusa do `comment_budget`** na última escrita de cada arquivo
+- [ ] **`LayerDependencyTests`** de `references/architecture-tests.md`, copiado como está em
+      `tests/{ServiceName}.Tests/Architecture/`, verde no `dotnet test`
 
 > **Regra sem guarda executável é intenção, e intenção não sobrevive à pressa.** A guarda da
-> convenção é o hook do kit, não um teste no projeto: o projeto de testes fica para o código
-> entregue.
+> convenção é o hook do kit; a das camadas é o `LayerDependencyTests`, gerado junto com o código.
 
 ---
 
@@ -933,6 +939,7 @@ Esta skill é prescritiva e remete aos guias da skill `bks-sdd` para o detalhe:
 | "Qual o adapter mínimo e as regras de recurso desta porta?" | `references/ports-catalog.md` |
 | "Este comentário fica no código ou vai para o ARCHITECTURE.md?" | `references/comment-convention.md` |
 | "Vou aplicar a convenção de comentário num repo já pronto: por onde começo?" | `references/comment-convention.md`, seção de retrofit |
+| "Como provo a direção das camadas e o SQL parametrizado?" | `references/architecture-tests.md` |
 
 ---
 
@@ -1012,6 +1019,7 @@ PACOTES (aguardam confirmação): Dapper, Npgsql, OpenTelemetry.Extensions.Hosti
 - `references/ddd-patterns.md` — Aggregate, Value Object, Domain Events e quem chama a regra em cada forma
 - `references/sdk-patterns.md` — Fluent Builder e `IServiceCollection` extension
 - `references/comment-convention.md` — o quê fica no código, o porquê vai para o `ARCHITECTURE.md`; o guarda do kit e o roteiro de retrofit
+- `references/architecture-tests.md` — `LayerDependencyTests`: direção das camadas, Domain só `System.*`, span, `dynamic` e SQL só com parâmetro, sem pacote novo
 
 ---
 

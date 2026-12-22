@@ -4,6 +4,21 @@ Mudanças relevantes do `bks-sdd-kit`, da mais recente para a mais antiga. Forma
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.7.0] — 2026-12-22
+
+### Adicionado
+- Teste de arquitetura fixo por stack, em `references/architecture-tests.md` de cada skill:
+  `LayerDependencyTests` (.NET), `internal/architecture_test.go` (Go) e
+  `tests/architecture.test.ts` (TypeScript). Barra dependência para fora, span criado à mão,
+  `dynamic`, `Result[T]` e SQL montado com texto. Sem pacote novo.
+- `tests/test_arch_sensors.py`: prova que o limpo passa e cada violação plantada é barrada.
+
+### Alterado
+- `bks-dotnet-solutions`: regra 42 exige o `LayerDependencyTests`; as regras do TXC com o motor
+  passam a 43 a 50.
+- `bks-go-solutions` e `bks-typescript-solutions`: o teste sai junto com o código.
+- `bks-tests`: volta a pasta `Architecture/` no projeto de testes.
+
 ## [1.6.0] — 2026-12-22
 
 ### Alterado

@@ -522,8 +522,8 @@ duplicação, manutenibilidade, vulnerabilidade e hotspot. O loop só gera a cob
 rodar o SonarQube a cada tentativa pagaria a análise sem ter o servidor nem o token da sessão.
 
 A decisão veio do harness (3.6.0). Lá, só 28% das linhas de teste de um projeto real testavam a
-aplicação. Duas peças dele ficaram de fora do kit. O teste de camadas fixo não veio, porque o kit
-não tem esse arquivo em nenhuma stack. A classe de task também não, porque o kit não a usa.
+aplicação. A classe de task dele ficou de fora, porque o kit não a usa. O teste de camadas fixo
+chegou na 1.7.0, na decisão seguinte.
 
 O custo próprio do kit é que o `comment_budget` é hook da sessão do Claude Code e não roda no CI
 do projeto. Sem o `CommentBudgetTests`, edição humana fora da sessão fica com a revisão.
@@ -531,6 +531,27 @@ do projeto. Sem o `CommentBudgetTests`, edição humana fora da sessão fica com
 O `/bks:canonize` lia só quatro subpastas, e as notas do `/bks:note` nunca chegavam ao canônico.
 Agora ele lê o `docs/input/` inteiro, e a suíte estrutural recusa subpasta citada no kit que ele
 não nomeie, para a lista não voltar a derivar.
+
+### A direção das camadas e o SQL parametrizado têm teste fixo por stack
+
+Cada skill de stack traz o seu teste de arquitetura em `references/architecture-tests.md`, gerado
+junto com o código e copiado como está: `LayerDependencyTests` em .NET,
+`internal/architecture_test.go` em Go e `tests/architecture.test.ts` em TypeScript. Ele barra
+dependência para fora (Domain com pacote de infraestrutura, entrada citando a saída), span criado à
+mão fora do pipeline, `dynamic`, `Result[T]` em Go e SQL montado com texto: interpolação,
+concatenação e `string.Format`.
+
+O teste lê o código-fonte como texto, sem NetArchTest, ArchUnitNET, arch-go ou dependency-cruiser.
+Pacote novo no projeto pede aprovação, e o que o teste precisa cabe na biblioteca padrão de cada
+stack. O preço é o limite do texto: a consulta montada em mais de um comando (`q += id`) passa e
+fica com a revisão. Não se acrescenta caso por decisão do projeto, para o arquivo continuar igual
+em todo repositório.
+
+Ao contrário do hook `comment_budget`, o teste roda no `dotnet test`, no `go test` e no `npm test`
+do CI do projeto, então pega a edição feita fora da sessão. A prova do próprio kit é o
+`tests/test_arch_sensors.py`: extrai o código da referência para um projeto mínimo, roda a suíte
+da stack no limpo e em cada violação plantada. O arquivo é o do harness `bkhar` (3.6.0), com o
+código de regra trocado pelo nome.
 
 ## Consumidores
 
