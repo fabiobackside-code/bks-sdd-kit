@@ -811,7 +811,8 @@ public static class ServiceConfiguration
     membro público) e guarda contra regressão (até 2 linhas, o que quebra, sem ponteiro).
 39. Proibido: marca de severidade (emoji de alerta, de proibido ou de visto) em comentário.
 40. Bloco de comentário acima de **5 linhas**: proibido. O teto é por bloco, não por proporção.
-41. Obrigatório: teste de arquitetura guardando 38 a 40, gerado junto com o código.
+41. Obrigatório: 38 a 40 guardados pelo hook `comment_budget` do kit, na escrita da sessão. Não se
+    gera teste xUnit para a convenção de comentário.
 
 ### TXC com o motor (projeto com `txc: "motor"`)
 42. Obrigatório: toda operação é transação registrada por código, com linha ativa no catálogo do
@@ -883,7 +884,7 @@ Antes de entregar a solução, confirme:
 - [ ] TXC: `ValidateAsync`, `ApplyRule` e `ExecuteAsync` de cada executor; replay da `[20]` devolve o primeiro resultado
 - [ ] TXC com o motor: o `ApplyRuleAsync` de cada executor com regra, sem banco; cada `spt` com teste de integração por Testcontainers
 - [ ] Teste de contrato para cada Port "outro"
-- [ ] Integration tests com Testcontainers para os adapters de saída
+- [ ] Integration tests com Testcontainers só para os adapters de banco ou de fila
 - [ ] Teste de registro de DI: cada adapter declarado resolve
 
 ### Documentação — parte da entrega, não etapa posterior
@@ -911,11 +912,11 @@ Quem desenhou o código o entende sem comentário; quem não desenhou lê o `ARC
 - [ ] **Nenhuma marca de severidade** em comentário
 - [ ] **Nenhum bloco de comentário acima de 5 linhas.** Um enum bem documentado é quase todo
       `summary` e está certo; o que denuncia ensaio é o bloco longo
-- [ ] **Teste de arquitetura guardando as duas regras acima**, em `tests/.../Architecture/`
+- [ ] **Nenhuma recusa do `comment_budget`** na última escrita de cada arquivo
 
-> **Regra sem guarda executável é intenção, e intenção não sobrevive à pressa.** Gere o teste
-> junto com o código, não depois. Modelo: `references/comment-convention.md`, seção do guarda
-> executável.
+> **Regra sem guarda executável é intenção, e intenção não sobrevive à pressa.** A guarda da
+> convenção é o hook do kit, não um teste no projeto: o projeto de testes fica para o código
+> entregue.
 
 ---
 
@@ -1010,7 +1011,7 @@ PACOTES (aguardam confirmação): Dapper, Npgsql, OpenTelemetry.Extensions.Hosti
 - `references/stored-procedures.md` — sub-padrões para SQL Server com Stored Procedures
 - `references/ddd-patterns.md` — Aggregate, Value Object, Domain Events e quem chama a regra em cada forma
 - `references/sdk-patterns.md` — Fluent Builder e `IServiceCollection` extension
-- `references/comment-convention.md` — o quê fica no código, o porquê vai para o `ARCHITECTURE.md`; teste de arquitetura pronto e roteiro de retrofit
+- `references/comment-convention.md` — o quê fica no código, o porquê vai para o `ARCHITECTURE.md`; o guarda do kit e o roteiro de retrofit
 
 ---
 

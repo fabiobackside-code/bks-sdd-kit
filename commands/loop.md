@@ -6,7 +6,8 @@ description: LOOP-4 — implementa uma task sob goals verificáveis (build limpo
 
 GOAL padrão (ajuste por task):
   G1. dotnet build sem erros e sem warnings novos
-  G2. dotnet test 100% verde
+  G2. dotnet test 100% verde, com a cobertura gerada em OpenCover (a porcentagem é do quality
+      gate do SonarQube, no pipeline do pull request, não do loop)
   G3. todos os cenários do TEST-[feature].md cobertos
   G4. código respeita brain/engineering/ do projeto (calisthenics + hexagonal)
 

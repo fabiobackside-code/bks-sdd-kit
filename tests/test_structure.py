@@ -570,13 +570,49 @@ def test_canonize_reads_all_input():
     check('/bks:new-project sem nome do harness', 'bkhar' not in new_project)
 
 
+def test_tests_cover_delivered_code():
+    print('\nteste do que é entregue e régua no quality gate')
+    pct = re.compile(r'\b\d{2}\s?%\+?\s*(?:de\s+)?(?:cobertura|em linhas|coverage)|cobertura\s+de\s+\d{2}\s?%|/p:Threshold=|<Threshold>', re.I)
+    offenders = []
+    for top in ('commands', 'skills', 'agents', 'templates', 'profiles'):
+        for root, _, files in os.walk(os.path.join(ROOT, top)):
+            if 'third-party' in root:
+                continue
+            for name in files:
+                if name.endswith('.md'):
+                    path = os.path.join(root, name)
+                    try:
+                        with io.open(path, encoding='utf-8') as f:
+                            text = f.read()
+                    except OSError:
+                        continue
+                    rel = os.path.relpath(path, ROOT).replace(os.sep, '/')
+                    if pct.search(text):
+                        offenders.append(rel + ' (meta de cobertura)')
+                    if 'tests/lab/' in text:
+                        offenders.append(rel + ' (tests/lab)')
+                    if 'class CommentBudgetTests' in text:
+                        offenders.append(rel + ' (CommentBudgetTests)')
+    check('nenhum guia fixa meta de cobertura, gera tests/lab ou CommentBudgetTests',
+          not offenders, '; '.join(offenders))
+    sonar = read('skills', 'bks-tests', 'references', 'sonarqube-conformance.md')
+    check('o pipeline espera o quality gate e lê a cobertura em OpenCover',
+          'sonar.qualitygate.wait=true' in sonar and 'sonar.cs.opencover.reportsPaths' in sonar)
+    check('nenhum guia manda gravar o sonar-project.properties numa solution .NET',
+          'cat > sonar-project.properties' not in read('skills', 'bks-tests', 'references', 'solution-analysis.md')
+          and 'Excluir no `sonar-project.properties`' not in sonar)
+    tests_skill = read('skills', 'bks-tests', 'SKILL.md')
+    check('a bks-tests sem peça que só o harness tem',
+          not any(x in tests_skill for x in ('bkhar', 'recovery.py', 'secret_guard', 'LayerDependencyTests')))
+
+
 def main():
     print('suite estrutural do bks-sdd-kit')
     for fn in (test_manifests, test_skills, test_commands, test_pointers,
                test_agents,
                test_hooks, test_invariants, test_profiles, test_renderers,
                test_evals, test_public_hygiene, test_severity_marks,
-               test_canonize_reads_all_input):
+               test_canonize_reads_all_input, test_tests_cover_delivered_code):
         fn()
 
     print('\n%d verificacoes, %d falhas' % (checks, len(failures)))

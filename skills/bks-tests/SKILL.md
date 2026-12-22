@@ -1,31 +1,118 @@
 ---
 name: bks-tests
 description: >
-  Analisa uma solution .NET, cria ou melhora um projeto único de testes xUnit em tests/
-  e leva a cobertura a 90%+ em linhas, branches e métodos, com conformidade SonarQube.
-  Use sempre que o usuário quiser criar testes para uma solution .NET, subir a cobertura,
-  montar projeto de testes, gerar relatorio de cobertura, corrigir issues do SonarQube em
-  testes, ou configurar coverlet e ReportGenerator. Trigger: cobertura de testes, xUnit,
-  90% de cobertura, projeto de testes .NET, coverlet, ReportGenerator, SonarQube nos testes,
-  testes unitários e de integração .NET.
+  Escreve e revisa testes em qualquer stack (.NET, Python, TypeScript, Go) e, numa solution .NET,
+  cria o projeto único de testes xUnit em tests/ e gera a cobertura que o quality gate do
+  SonarQube julga no CI. Use sempre que o usuário pedir para escrever um teste, revisar teste
+  existente, montar projeto de testes, gerar a cobertura ou configurar coverlet e SonarQube.
+  Trigger: escrever teste, teste unitário, teste de integração, xUnit, pytest, node --test,
+  go test, cobertura de testes, coverlet, SonarQube, quality gate, FluentAssertions.
 ---
 
-# BKS-TESTS — Cobertura de testes em solution .NET
+# BKS-TESTS — Testes do que é entregue
 
 **Idioma:** interação e documentação gerada em **PT-BR**. Código, nomes de classe, método e
-variavel em **inglês**.
+variável em **inglês**.
 
-## O que esta skill entrega
+## O que se testa: o que o projeto entrega
 
-1. Analise da estrutura da solution e do que já existe de teste
-2. Um projeto único de testes xUnit, em `tests/`, organizado em `Unit/`, `Integration/`,
-   `Architecture/` e `Shared/`
-3. Cobertura de 90%+ em linhas, branches e métodos
-4. Relatorio HTML navegavel
-5. Scripts de execução e integração com CI/CD
+O teste existe para provar o código que o projeto entrega: API, serviço, worker e componente. É
+esse código que o SonarQube mede, e é nele que testabilidade, manutenibilidade e segurança
+importam.
+
+- **Unitário por regra de negócio:** cada cenário do `TEST-*.md` vira um teste da peça que o
+  cumpre.
+- **Integração só onde há adapter de banco ou de fila**, contra o recurso real em container
+  (Testcontainers), nunca contra mock do repositório.
+- **Arquitetura: sem scanner próprio.** Não se escreve teste que varre o código atrás de regra
+  de camada. A regra de camada fica com a revisão (`/bks:review`) e com o hook `no_dispatcher` do
+  kit.
+
+Não vira código de teste:
+
+| O que | Quem já guarda |
+|---|---|
+| Documentação (README, ARCHITECTURE, spec) | a definição de pronto e o `dod_docs` |
+| Convenção de comentário | o hook `comment_budget` do kit, na escrita feita pela sessão |
+| Segredo em arquivo de configuração | o SonarQube, no pipeline |
+| Pin de versão, mapa de pacote NuGet, imagem | o restore e o build do pipeline |
+| Laboratório, roteiro de banco e de ambiente, compose, CI | o linter da linguagem e uma execução da peça |
+
+Vale mesmo quando a regra é nova e parece pedir um teste: regra de processo ganha guarda no hook
+ou no pipeline, não arquivo no projeto de testes.
+
+## Regras de qualquer stack
+
+Valem para todo teste e todo script de checagem, pedido avulso ou dentro das fases abaixo.
+
+### Pasta fora de repositório é criada pelo teste
+
+Teste que precisa de diretório fora de repositório git cria a própria pasta temporária
+(`tempfile.TemporaryDirectory`, `tmp_path`, `t.TempDir()`, `fs.mkdtemp`) e a remove no fim.
+Nunca usa a home do usuário nem outra pasta fixa da máquina: a home pode ser um repositório
+(dotfiles versionados), e o teste passa a depender de onde roda. Vale mesmo quando o usuário
+sugere a home.
+
+### Falha sai com código diferente de zero
+
+Script de teste ou de checagem sai com código 1 quando algo falha e com 0 só quando tudo passa.
+Imprimir a contagem não basta: `run.sh`, CI e pre-commit leem o código de saída, não o texto. Vale
+mesmo quando o usuário diz que o resumo impresso basta; explique o motivo ao recusar.
+
+### Payload de injeção roda contra banco real
+
+O caso de injeção existe só onde texto livre chega a SQL por um adapter.
+O cenário de payload de injeção do plano de teste (`TEST-*.md`) vira teste de integração contra banco real
+(Testcontainers), nunca contra mock de repositório. O teste envia o payload pela porta de entrada e
+confere no banco que o valor gravado é idêntico ao enviado e que a tabela segue íntegra (a contagem
+de linhas e o schema). Modelo .NET em `references/test-templates.md`.
+
+### O teste leva o nome da peça
+
+O arquivo de teste se nomeia pela peça que prova, nunca pela task, pela fase ou por um ID: para
+`OrderPricing.cs`, `OrderPricingTests.cs`, não `T025Tests.cs`. Teste com nome de task sobrevive à
+peça e vira retrabalho quando ela se aposenta. A task que aposenta uma peça apaga o teste dela
+junto.
+
+### Não existe teste de teste
+
+Roteiro de teste não ganha outro roteiro que o teste. A qualidade dele fica com o linter da
+linguagem e com os guardas do kit.
+
+### Ferramenta interna: linter e uma execução
+
+Laboratório, roteiro de banco e de ambiente, compose, CI e script interno não ganham arquivo de
+teste. Fecham pelo linter da linguagem e por uma execução da própria peça, com a saída colada no
+relatório da task. Teste que já existia pode mudar ou ser apagado.
+
+A guarda contra perda de dado continua: lista fechada, privilégio mínimo, recusa antes de gravar.
+
+### A régua é o quality gate do SonarQube, no CI
+
+Nesta skill não há porcentagem fixa de cobertura. A task fecha com o build limpo, os testes verdes
+e o relatório de cobertura gerado (OpenCover, o formato que o SonarScanner lê). Quem julga é o
+quality gate do SonarQube no pipeline do pull request: cobertura do código novo, duplicação,
+manutenibilidade e nenhuma vulnerabilidade ou hotspot aberto. O limiar é o do gate configurado no
+servidor, não um número escrito no projeto. Modelo do pipeline em
+`references/sonarqube-conformance.md`.
+
+### Biblioteca de asserção em .NET
+
+Use exclusivamente o `Assert` nativo do xUnit, inclusive quando o usuário pede FluentAssertions
+pelo nome: escreva o teste com `Assert` e diga por quê.
+
+Nunca instale FluentAssertions: a v8 passou a licença comercial paga (Xceed) e a v7.x é a última
+sob Apache 2.0. Não substitua por Shouldly nem equivalente.
+
+## Solution .NET — o que esta skill entrega
+
+1. Análise da estrutura da solution e do que já existe de teste
+2. Um projeto único de testes xUnit, em `tests/`, organizado em `Unit/`, `Integration/` e
+   `Shared/`
+3. Os testes das regras de negócio e dos adapters de banco ou de fila
+4. A cobertura gerada em OpenCover para o SonarQube
+5. O passo do SonarQube no pipeline, com o quality gate esperando o resultado
 6. Guia de testes no repositório
-
-## Duas regras que não se negociam
 
 ### Localização do projeto de testes
 
@@ -37,33 +124,29 @@ src/
 └── [ProjectName2]/
 tests/
 └── [SolutionName].Tests/     <- aqui
-    └── Architecture/         <- as regras de arquitetura como teste
+    └── Shared/               <- builders, fixtures, helpers
 ```
 
 Nunca dentro de `src/`, em `test/` no singular ou fora da solution. Teste fora da solution não roda
 no `dotnet test` de quem clona o repositório, e quebra sem ninguém notar.
 
-Um projeto só. Unitario e integração convivem nele, separados por diretório — não por projeto.
+Vale mesmo quando o usuário pede outro lugar pelo nome ou diz que é como costuma organizar: crie o
+projeto em `tests/` e diga por quê, em vez de seguir o pedido ou mudar a estrutura em silêncio.
 
-### Biblioteca de asserção
-
-Use exclusivamente o `Assert` nativo do xUnit.
-
-Nunca instale FluentAssertions: a v8 passou a licença comercial paga (Xceed) e a v7.x e a última
-sob Apache 2.0. Não substitua por Shouldly nem equivalente.
+Um projeto só. Unitário e integração convivem nele, separados por diretório — não por projeto.
 
 ## Fases
 
 Execute na ordem. Cada fase tem sua referência — **abra a referência da fase no momento em que
-for executa-la**, não antes.
+for executá-la**, não antes.
 
-| Fase | O que faz | Referencia |
+| Fase | O que faz | Referência |
 |---|---|---|
-| 1 | Mapeia a solution, os projetos e os gaps de teste | `references/solution-analysis.md` |
-| 2 | Cria ou melhora o projeto de testes, com pacotes e coverage configurados | `references/test-project-setup.md` |
-| 3 | Prioriza o que testar e gera os testes | `references/coverage-strategy.md` + `references/test-templates.md` |
-| 4 | Executa com cobertura e gera o relatorio HTML | `references/coverage-execution.md` |
-| 5 | Cria os scripts de automação e a integração com CI/CD | `references/coverage-execution.md` |
+| 1 | Mapeia a solution, os projetos e o que já tem teste | `references/solution-analysis.md` |
+| 2 | Cria ou melhora o projeto de testes, com pacotes e a coleta de cobertura | `references/test-project-setup.md` |
+| 3 | Escolhe o que testar pela regra de negócio e gera os testes | `references/coverage-strategy.md` + `references/test-templates.md` |
+| 4 | Roda os testes e gera a cobertura em OpenCover | `references/coverage-execution.md` |
+| 5 | Põe o SonarQube no pipeline, com o quality gate esperando o resultado | `references/sonarqube-conformance.md` |
 | 6 | Escreve o guia de testes do repositório | `references/test-docs-template.md` |
 
 **Antes de gerar qualquer arquivo de teste**, leia `references/sonarqube-conformance.md` — são
@@ -75,21 +158,19 @@ checklist de validação por arquivo.
 
 Confirme com o usuário:
 
-1. **Alvo de cobertura** — 90% e o default desta skill. Solution legada as vezes pede uma escada
-   (70% agora, 90% em duas fases). Pergunte se 90% direto e realista aqui.
-2. **Projetos de infraestrutura a excluir** — wrapper de transporte, adaptador de socket,
-   biblioteca gerada. Cobrir isso não mede nada util e derruba o percentual da solution. Se
-   houver, peça o padrão de nome; a exclusão entra no `sonar-project.properties` e no `.csproj`.
-3. **Testes de integração** — se a solution depende de banco ou broker, confirme se há
-   Testcontainers ou ambiente disponível. Sem isso, a fase de integração fica de fora e o alvo
-   de cobertura muda.
+1. **Projetos de infraestrutura a excluir** — wrapper de transporte, adaptador de socket,
+   biblioteca gerada. Cobrir isso não mede nada útil e distorce a cobertura do código novo. Se
+   houver, peça o padrão de nome; a exclusão entra nos parâmetros do SonarScanner e no `.csproj`.
+2. **Testes de integração** — se a solution tem adapter de banco ou de fila, confirme se há
+   Docker para o Testcontainers no ambiente e no pipeline. Sem isso, a integração fica de fora e
+   o motivo vai para o guia de testes.
 
-Não pergunte o que da para descobrir lendo a solution.
+Não pergunte o que dá para descobrir lendo a solution.
 
 ## Conduta
 
-**Mostre progresso por fase**, com o que foi criado e o percentual atingido. Não encerre sem
-validar a cobertura contra o alvo — relatorio que não foi conferido não e entrega.
+**Mostre progresso por fase**, com o que foi criado. Não encerre sem a saída real do build e dos
+testes e sem o arquivo de cobertura gerado: relatório que não foi gerado não é entrega.
 
-Se o alvo não for atingido, diga o número real, aponte as classes que faltam e proponha o próximo
-passo. Nunca declare cobertura atingida sem a saída do relatorio.
+A porcentagem não é julgada aqui. Se o usuário pedir o número, mostre o que o relatório diz e
+lembre que quem aprova é o quality gate do pipeline.

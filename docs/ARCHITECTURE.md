@@ -509,6 +509,25 @@ entra: copiado para `docs/input/`, seria carregado como instrução. O `/bks:can
 em seguida, da raiz do vault, e o projeto nasce com o
 `CONTEXT.md`. O comando é o mesmo da 3.5.0 do harness `bkhar`, para os dois plugins não derivarem.
 
+### O teste cobre o que o projeto entrega, e a régua é o quality gate do SonarQube
+
+O projeto de testes existe para o código entregue: API, serviço, worker e componente. Cada cenário
+de regra do `TEST-*.md` vira um teste unitário da peça, e a integração com Testcontainers fica
+para adapter de banco ou de fila. Regra de processo não vira teste: a convenção de comentário fica
+com o hook `comment_budget`, a documentação com o `dod_docs` e o segredo com o SonarQube. A meta
+fixa de 90% saiu porque empurrava teste de linha em vez de teste de regra.
+
+Quem julga é o quality gate do SonarQube, no pipeline do pull request: cobertura do código novo,
+duplicação, manutenibilidade, vulnerabilidade e hotspot. O loop só gera a cobertura em OpenCover;
+rodar o SonarQube a cada tentativa pagaria a análise sem ter o servidor nem o token da sessão.
+
+A decisão veio do harness (3.6.0). Lá, só 28% das linhas de teste de um projeto real testavam a
+aplicação. Duas peças dele ficaram de fora do kit. O teste de camadas fixo não veio, porque o kit
+não tem esse arquivo em nenhuma stack. A classe de task também não, porque o kit não a usa.
+
+O custo próprio do kit é que o `comment_budget` é hook da sessão do Claude Code e não roda no CI
+do projeto. Sem o `CommentBudgetTests`, edição humana fora da sessão fica com a revisão.
+
 O `/bks:canonize` lia só quatro subpastas, e as notas do `/bks:note` nunca chegavam ao canônico.
 Agora ele lê o `docs/input/` inteiro, e a suíte estrutural recusa subpasta citada no kit que ele
 não nomeie, para a lista não voltar a derivar.

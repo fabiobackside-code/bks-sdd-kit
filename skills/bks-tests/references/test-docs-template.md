@@ -10,47 +10,27 @@
 ```
 src/
 ├── [ProjectName1]/              ← Código de produção
-└── [ProjectName2]/              ← Código de produção
+├── [ProjectName2]/              ← Código de produção
 tests/
 └── [SolutionName].Tests/        ← PROJETO DE TESTES
     ├── Unit/                    ← Testes unitários
     ├── Integration/             ← Testes de integração
-    ├── Architecture/            ← Regras de arquitetura como teste
     └── Shared/                  ← Recursos compartilhados
 ```
 
-## 🎯 Meta de Cobertura
+## 🎯 Quem aprova a cobertura
 
-- **Threshold:** 90% em linhas, branches e métodos
-- **Domain/Core:** 98%+
-- **Application:** 95%+
-- **Infrastructure:** 90%+
-- **API:** 90%+
+O quality gate do SonarQube, no pipeline do pull request: cobertura do código novo, duplicação,
+manutenibilidade e nenhuma vulnerabilidade ou hotspot aberto. O projeto não fixa porcentagem.
 
 ## 🚀 Como Executar os Testes
 
-### Todos os Testes
-```bash
-./run-tests-with-coverage.sh
-# ou
-./run-tests-with-coverage.sh all
-```
-
-### Apenas Testes Unitários
-```bash
-./run-tests-with-coverage.sh unit
-```
-
-### Apenas Testes de Integração
-```bash
-./run-tests-with-coverage.sh integration
-```
-
 ### Via dotnet
 ```bash
-# Todos
-cd tests/[SolutionName].Tests
-dotnet test
+# Todos, com a cobertura em OpenCover
+dotnet test tests/[SolutionName].Tests/[SolutionName].Tests.csproj \
+  /p:CollectCoverage=true /p:CoverletOutputFormat=opencover \
+  /p:CoverletOutput=./TestResults/coverage.opencover.xml
 
 # Unitários
 dotnet test --filter "FullyQualifiedName~.Unit."
@@ -59,17 +39,10 @@ dotnet test --filter "FullyQualifiedName~.Unit."
 dotnet test --filter "FullyQualifiedName~.Integration."
 ```
 
-## 📊 Visualizar Relatório de Cobertura
+## 📊 Relatório de Cobertura local
 
-Após executar os testes:
-
-```bash
-# Abrir relatório HTML
-open TestResults/CoverageReport/index.html
-
-# Ou no Linux/WSL
-xdg-open TestResults/CoverageReport/index.html
-```
+O relatório oficial é o do SonarQube. Para ver no disco, gere o HTML com o ReportGenerator a
+partir do `coverage.opencover.xml` (`TestResults/CoverageReport/index.html`).
 
 ## 🏗️ Organização dos Testes
 
@@ -81,7 +54,7 @@ xdg-open TestResults/CoverageReport/index.html
 
 ### Integration/ (Testes de Integração)
 - Testa fluxos completos
-- Pode usar banco InMemory
+- Usa a tecnologia real em container (Testcontainers); nunca banco em memória
 - Usa WebApplicationFactory
 - Mais lentos (< 5s cada)
 
@@ -95,7 +68,7 @@ xdg-open TestResults/CoverageReport/index.html
 
 ### Nomenclatura
 ```
-[Method]_[Condition]_[Result]
+[MetodoTestado]_[Cenário]_[ResultadoEsperado]
 ```
 
 Exemplo:
@@ -150,17 +123,12 @@ dotnet build
 dotnet test
 ```
 
-### Coverage não atinge 90%
-```bash
-# Ver gaps de cobertura
-cat TestResults/CoverageReport/Summary.txt
-
-# Consultar relatório detalhado
-open TestResults/CoverageReport/index.html
-```
+### Quality gate reprovado no pipeline
+- Abrir a análise do pull request no SonarQube e ver qual condição falhou
+- Cobertura do código novo baixa: falta teste de cenário, não teste de linha
 
 ### Testes de integração falhando
-- Verificar se InMemoryDatabase está limpo
+- Verificar se o Docker está de pé e o container subiu (Testcontainers)
 - Verificar seed de dados
 - Verificar configurações no CustomWebApplicationFactory
 
@@ -173,7 +141,7 @@ open TestResults/CoverageReport/index.html
 ---
 
 **Localização do Projeto de Testes:** `tests/[SolutionName].Tests/`  
-**Threshold de Cobertura:** 90%
+**Cobertura:** julgada pelo quality gate do SonarQube
 ```
 
 ---
