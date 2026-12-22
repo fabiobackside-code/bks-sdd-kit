@@ -17,10 +17,12 @@ Faça, nesta ordem:
 1. Leia TUDO em docs/input/, com todas as subpastas, e em docs/design/. As subpastas do kit são
    `scope/`, `interviews/`, `research/`, `assets/` e `notas/` (do `/bks:note`), mas a que o
    projeto criar também entra. Comece pelo inventário, que lista cada arquivo com o custo estimado
-   e aponta duplicado:
+   e aponta duplicado. `{projeto}` é a raiz do repositório do projeto: `.` com a sessão aberta
+   nele, `${BKS_VAULT}/repos/{categoria}/{projeto}` da raiz do vault.
 
    ```
-   python ${CLAUDE_PLUGIN_ROOT}/scripts/context_intake.py scan docs/input
+   python ${CLAUDE_PLUGIN_ROOT}/scripts/context_intake.py scan {projeto}/docs/input
+   python ${CLAUDE_PLUGIN_ROOT}/scripts/context_intake.py scan {projeto}/docs/design
    ```
 
    Leia .md e .txt direto, HTML pelo `context_intake.py text <arquivo>` (sem marcação) e PDF pelo

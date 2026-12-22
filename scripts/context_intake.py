@@ -22,7 +22,8 @@ from html.parser import HTMLParser
 ACCEPTED = ('.md', '.txt', '.htm', '.html', '.pdf')
 SUBDIRS = ('scope', 'interviews', 'research', 'assets', 'design')
 DEFAULT_SUB = 'research'
-SKIP_DIRS = ('.git', '.obsidian', 'node_modules', '__pycache__')
+SKIP_DIRS = ('.git', '.obsidian', 'node_modules', '__pycache__', '.claude', '.github', '.cursor')
+AGENT_FILES = ('claude.md', 'claude.local.md', 'agents.md', 'gemini.md', 'skill.md')
 NAME = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
 PDF_PAGE = re.compile(rb'/Type\s*/Page(?![a-zA-Z])')
 PDF_COUNT = re.compile(rb'/Count\s+(\d+)')
@@ -180,6 +181,8 @@ def scan(folder):
             rel = os.path.relpath(path, folder).replace(os.sep, '/')
             if not _contained(path, folder):
                 ignored.append(rel + ' (link ou fora da pasta)')
+            elif name.lower() in AGENT_FILES:
+                ignored.append(rel + ' (instrução de agente)')
             elif os.path.splitext(name)[1].lower() in ACCEPTED:
                 files.append(describe(path, rel))
             else:
@@ -239,6 +242,9 @@ def copy(source, project, mapping=None):
     if _inside(target, source):
         raise IntakeError('o projeto não pode ficar dentro da pasta de origem')
     inventory = scan(source)
+    unknown = sorted(set(mapping) - set(f['path'] for f in inventory['files']))
+    if unknown:
+        raise IntakeError('mapa cita arquivo fora do inventário: %s' % ', '.join(unknown))
     copied, refused = [], []
     for f in inventory['files']:
         sub = mapping.get(f['path'], DEFAULT_SUB)
@@ -278,7 +284,7 @@ def _print_scan(inv):
 
 def main(argv):
     if hasattr(sys.stdout, 'reconfigure'):
-        sys.stdout.reconfigure(errors='replace')
+        sys.stdout.reconfigure(encoding='utf-8', errors='replace')
     if not argv or argv[0] not in ('scan', 'text', 'names', 'copy'):
         print(__doc__.strip())
         return 2

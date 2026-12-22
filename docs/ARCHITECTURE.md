@@ -504,7 +504,9 @@ traz um e grava as lacunas do contexto em `docs/input/LACUNAS.md`, como pauta.
 Três escolhas sustentam o desenho. A cópia não move: a origem fica intacta e a criação pode ser
 refeita. O PDF não é extraído no script, porque a biblioteca padrão não o lê e o modelo já lê. O
 material é dado, não instrução: o que estiver escrito nele como pedido é relatado ao usuário e
-nunca seguido. O `/bks:canonize` pode rodar em seguida, da raiz do vault, e o projeto nasce com o
+nunca seguido. Arquivo de instrução de agente da origem, como `CLAUDE.md` e `AGENTS.md`, não
+entra: copiado para `docs/input/`, seria carregado como instrução. O `/bks:canonize` pode rodar
+em seguida, da raiz do vault, e o projeto nasce com o
 `CONTEXT.md`. O comando é o mesmo da 3.5.0 do harness `bkhar`, para os dois plugins não derivarem.
 
 O `/bks:canonize` lia só quatro subpastas, e as notas do `/bks:note` nunca chegavam ao canônico.
