@@ -544,12 +544,39 @@ def test_severity_marks():
     check('sem marca em comentario de exemplo de codigo', not in_comments, ', '.join(in_comments[:10]))
 
 
+def test_canonize_reads_all_input():
+    print('\ncanonize lê o docs/input/ inteiro')
+    canonize = read('commands', 'canonize.md')
+    check('/bks:canonize não restringe o docs/input/ a uma lista de pastas',
+          'docs/input/{' not in canonize and 'com todas as subpastas' in canonize)
+    cited = set()
+    for top in ('commands', 'profiles', 'skills', 'agents', 'templates'):
+        for root, _, files in os.walk(os.path.join(ROOT, top)):
+            for name in files:
+                if name.endswith('.md'):
+                    with io.open(os.path.join(root, name), encoding='utf-8') as f:
+                        cited |= set(re.findall(r'docs/input/([a-z][a-z0-9-]*)/', f.read()))
+    missing = sorted(sub for sub in cited if '`%s/`' % sub not in canonize)
+    check('toda subpasta de docs/input/ citada no kit está nomeada no /bks:canonize',
+          not missing, 'faltam: %s' % ', '.join(missing))
+    check('/bks:canonize lê a pauta de lacunas do --from', 'docs/input/LACUNAS.md' in canonize)
+    check('/bks:canonize sem nome do harness', 'bkhar' not in canonize)
+    check('/bks:canonize inventaria a pasta do projeto, não a da sessão',
+          'scan {projeto}/docs/input' in canonize and 'scan {projeto}/docs/design' in canonize)
+    new_project = read('commands', 'new-project.md')
+    check('/bks:new-project --from inventaria, confere nomes e copia pelo script',
+          all(x in new_project for x in ('context_intake.py scan', 'context_intake.py names',
+                                         'context_intake.py copy', 'docs/input/LACUNAS.md')))
+    check('/bks:new-project sem nome do harness', 'bkhar' not in new_project)
+
+
 def main():
     print('suite estrutural do bks-sdd-kit')
     for fn in (test_manifests, test_skills, test_commands, test_pointers,
                test_agents,
                test_hooks, test_invariants, test_profiles, test_renderers,
-               test_evals, test_public_hygiene, test_severity_marks):
+               test_evals, test_public_hygiene, test_severity_marks,
+               test_canonize_reads_all_input):
         fn()
 
     print('\n%d verificacoes, %d falhas' % (checks, len(failures)))

@@ -56,7 +56,7 @@ whether it changes the agent's decision.
 | Command | What it does |
 |---|---|
 | `/bks:brain` | Resumes the session: who you are, where you stopped, next step |
-| `/bks:new-project` | Creates a new project with the canonical structure — the single entry point |
+| `/bks:new-project` | Creates a new project with the canonical structure — the single entry point; with `--from <folder>`, starts from context material (md, htm, pdf), suggests names and points out gaps |
 | `/bks:note` | Writes a living note in the project's `docs/input/notas/` |
 | `/bks:ingest` | Ingests knowledge into the cross-project base in the vault's `knowledge/` |
 | `/bks:canonize` | Consolidates research and design into a single canonical context |
@@ -142,6 +142,7 @@ resolve, documented commands that exist, declared guards that compile. Runs with
 python tests/test_structure.py
 python tests/test_app_map.py
 python tests/test_backlog.py
+python tests/test_context_intake.py
 bash hooks/tests/run.sh
 ```
 

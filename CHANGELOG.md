@@ -4,6 +4,32 @@ Mudanças relevantes do `bks-sdd-kit`, da mais recente para a mais antiga. Forma
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.5.0] — 2026-12-22
+
+### Adicionado
+- `/bks:new-project --from <pasta>`: o projeto nasce do material de contexto (`.md`, `.txt`,
+  `.htm`, `.html`, `.pdf`). O comando sugere nomes quando o material não traz um, preenche a
+  definição do projeto com a fonte, organiza os arquivos em `docs/input/` e `docs/design/` sem
+  tocar a origem e grava as lacunas em `docs/input/LACUNAS.md`. Mesmo comportamento da 3.5.0 do
+  harness `bkhar`.
+- `scripts/context_intake.py` (`scan`, `text`, `names`, `copy`), só biblioteca padrão, com
+  `tests/test_context_intake.py`.
+
+### Corrigido
+- `/bks:canonize` lia só quatro subpastas de `docs/input/` e ignorava `notas/`, onde o
+  `/bks:note` grava. Agora lê o `docs/input/` inteiro e a pauta do `LACUNAS.md`, e a suíte
+  estrutural recusa subpasta citada no kit que ele não nomeie.
+- `scripts/context_intake.py`: a saída sai em UTF-8 qualquer que seja o terminal; no Windows, nome
+  com acento chegava corrompido e não casava com o `text` nem com o `--map`.
+- `scripts/context_intake.py copy` recusa chave do mapa que não está no inventário; antes, o
+  arquivo caía calado em `research/`.
+- `scripts/context_intake.py scan` ignora, sem diferenciar caixa, `CLAUDE.md`, `CLAUDE.local.md`,
+  `AGENTS.md`, `AGENTS.override.md`, `GEMINI.md`, `SKILL.md`, `copilot-instructions.md`,
+  `*.instructions.md`, `*.mdc` e toda pasta com ponto, listando cada um entre os ignorados:
+  copiado para `docs/input/`, um `CLAUDE.md` seria carregado como instrução.
+- `/bks:canonize` inventaria `{projeto}/docs/input` e `{projeto}/docs/design`; rodado da raiz do
+  vault, pelo item 7 do `--from`, o caminho relativo apontava para o vault.
+
 ## [1.4.0] — 2026-12-09
 
 ### Adicionado
