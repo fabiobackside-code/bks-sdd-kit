@@ -4,6 +4,35 @@ Mudanças relevantes do `bks-sdd-kit`, da mais recente para a mais antiga. Forma
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.6.0] — 2026-12-22
+
+### Alterado
+- `bks-tests`: o teste cobre o que o projeto entrega.
+  - Cada cenário de regra do `TEST-*.md` vira um teste unitário da peça.
+  - Testcontainers fica só para adapter de banco ou de fila.
+  - Sai a meta fixa de 90% e o `<Threshold>` do `.csproj`.
+  - A cobertura sai em OpenCover, e a régua é o quality gate do SonarQube no pipeline do pull
+    request, com `sonar.qualitygate.wait=true`.
+  - Saem as fases de relatório HTML, scripts de execução e CI próprio.
+
+  A base é a 3.6.0 do harness `bkhar`, sem o que depende de peça que o kit não tem: classe de task,
+  `recovery.py`, `secret_guard` e teste de camadas fixo.
+- `bks-dotnet-solutions` e `comment-convention.md`: a convenção de comentário fica com o hook
+  `comment_budget`, e o `CommentBudgetTests` sai. No checklist, Testcontainers vale só para
+  adapter de banco ou de fila.
+- `/bks:loop`: o goal de testes verdes fecha com a cobertura gerada; a porcentagem é do quality
+  gate, não do loop.
+
+### Corrigido
+- `bks-tests`: as exclusões do SonarQube vão para o `begin` do SonarScanner. Antes iam para o
+  `sonar-project.properties`, que o SonarScanner for .NET não lê.
+- `README.md` e `README.pt-BR.md` diziam que o projeto de testes fica em `src/`.
+
+### Adicionado
+- Guarda estrutural `test_tests_cover_delivered_code`. Ela recusa guia com meta de cobertura,
+  `tests/lab/` ou `class CommentBudgetTests` e exige o quality gate e o OpenCover no guia do
+  SonarQube.
+
 ## [1.5.0] — 2026-12-22
 
 ### Adicionado

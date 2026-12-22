@@ -37,7 +37,7 @@ whether it changes the agent's decision.
 | `bks-typescript-solutions` | Node.js + TypeScript backends: REST API, LangGraph agent, worker and consumer, in the direct pattern or under TXC |
 | `bks-go-solutions` | Go solutions: REST API, worker, consumer, CLI and SDK — TXC in the shape Go allows, idiomatic errors instead of `Result[T]` |
 | `bks-create-plan-tasks` | Breaks any piece of work into atomic tasks optimized for token consumption |
-| `bks-tests` | Test coverage in a .NET solution: a single xUnit project under `src/`, 90%+ line, branch and method coverage, SonarQube compliance |
+| `bks-tests` | Tests of what the project delivers: one unit test per business rule, Testcontainers only for database or queue adapters, a single xUnit project under `tests/`, coverage in OpenCover judged by the SonarQube quality gate in CI |
 | `bks-standards` | BKS engineering standards: coding premises, .NET and Go dependencies, calisthenics, comment policy, SEDA (staged event-driven architecture) and TCP |
 | `bks-arch` | BKS diagram notation: brand palette, color semantics by node type, line convention — emits Mermaid, archify, C4 (Context, Containers, Components, Code) or TOGAF (The Open Group Architecture Framework) |
 | `api-design` | Endpoint contract: HTTP semantics, versioning, errors, pagination, idempotency |

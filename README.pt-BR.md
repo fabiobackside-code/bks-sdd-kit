@@ -33,7 +33,7 @@ cada skill tem um caso de eval que mede se ela muda a decisão do agente.
 | `bks-typescript-solutions` | Backends Node.js + TypeScript: API REST, agente LangGraph, worker e consumer, no padrão direto ou sob TXC |
 | `bks-go-solutions` | Soluções Go: API REST, worker, consumer, CLI e SDK — TXC na forma que Go admite, erro idiomático no lugar de `Result[T]` |
 | `bks-create-plan-tasks` | Decomposição de qualquer trabalho em tasks atômicas otimizadas para consumo de tokens |
-| `bks-tests` | Cobertura de testes em solution .NET: projeto xUnit único em `src/`, 90%+ em linhas, branches e métodos, conformidade SonarQube |
+| `bks-tests` | Teste do que o projeto entrega: unitário por regra de negócio, Testcontainers só para adapter de banco ou de fila, projeto xUnit único em `tests/`, cobertura em OpenCover julgada pelo quality gate do SonarQube no CI |
 | `bks-standards` | Padrões de engenharia BKS: premissas de codificação, dependências .NET e Go, calisthenics, política de comentário, SEDA (staged event-driven architecture) e TCP |
 | `bks-arch` | Notação BKS de diagramas: paleta da marca, semântica de cor por tipo de nó, convenção de linha — emite para Mermaid, archify, C4 (Context, Containers, Components, Code) ou TOGAF (The Open Group Architecture Framework) |
 | `api-design` | Contrato de endpoint: semântica HTTP, versionamento, erro, paginação, idempotência |
