@@ -561,6 +561,11 @@ def test_canonize_reads_all_input():
           not missing, 'faltam: %s' % ', '.join(missing))
     check('/bks:canonize lê a pauta de lacunas do --from', 'docs/input/LACUNAS.md' in canonize)
     check('/bks:canonize sem nome do harness', 'bkhar' not in canonize)
+    new_project = read('commands', 'new-project.md')
+    check('/bks:new-project --from inventaria, confere nomes e copia pelo script',
+          all(x in new_project for x in ('context_intake.py scan', 'context_intake.py names',
+                                         'context_intake.py copy', 'docs/input/LACUNAS.md')))
+    check('/bks:new-project sem nome do harness', 'bkhar' not in new_project)
 
 
 def main():
