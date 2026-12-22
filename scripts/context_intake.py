@@ -22,8 +22,10 @@ from html.parser import HTMLParser
 ACCEPTED = ('.md', '.txt', '.htm', '.html', '.pdf')
 SUBDIRS = ('scope', 'interviews', 'research', 'assets', 'design')
 DEFAULT_SUB = 'research'
-SKIP_DIRS = ('.git', '.obsidian', 'node_modules', '__pycache__', '.claude', '.github', '.cursor')
-AGENT_FILES = ('claude.md', 'claude.local.md', 'agents.md', 'gemini.md', 'skill.md')
+SKIP_DIRS = ('node_modules', '__pycache__')
+AGENT_FILES = ('claude.md', 'claude.local.md', 'agents.md', 'agents.override.md', 'gemini.md', 'skill.md',
+               'copilot-instructions.md')
+AGENT_SUFFIXES = ('.instructions.md', '.mdc')
 NAME = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
 PDF_PAGE = re.compile(rb'/Type\s*/Page(?![a-zA-Z])')
 PDF_COUNT = re.compile(rb'/Count\s+(\d+)')
@@ -174,14 +176,17 @@ def scan(folder):
         raise IntakeError('pasta não encontrada: %s' % folder)
     files, ignored = [], []
     for root, dirs, names in os.walk(folder):
-        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
+        for d in sorted(dirs):
+            if d.startswith('.') and d.lower() not in ('.git', '.obsidian'):
+                ignored.append(os.path.relpath(os.path.join(root, d), folder).replace(os.sep, '/') + '/ (pasta oculta)')
+        dirs[:] = sorted(d for d in dirs if not d.startswith('.') and d.lower() not in SKIP_DIRS)
         dirs[:] = [d for d in dirs if _contained(os.path.join(root, d), folder)]
         for name in sorted(names):
             path = os.path.join(root, name)
             rel = os.path.relpath(path, folder).replace(os.sep, '/')
             if not _contained(path, folder):
                 ignored.append(rel + ' (link ou fora da pasta)')
-            elif name.lower() in AGENT_FILES:
+            elif name.lower() in AGENT_FILES or name.lower().endswith(AGENT_SUFFIXES):
                 ignored.append(rel + ' (instrução de agente)')
             elif os.path.splitext(name)[1].lower() in ACCEPTED:
                 files.append(describe(path, rel))

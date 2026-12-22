@@ -23,9 +23,10 @@ Mudanças relevantes do `bks-sdd-kit`, da mais recente para a mais antiga. Forma
   com acento chegava corrompido e não casava com o `text` nem com o `--map`.
 - `scripts/context_intake.py copy` recusa chave do mapa que não está no inventário; antes, o
   arquivo caía calado em `research/`.
-- `scripts/context_intake.py scan` ignora `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, `GEMINI.md`,
-  `SKILL.md` e as pastas `.claude/`, `.github/` e `.cursor/`: copiado para `docs/input/`, um
-  `CLAUDE.md` seria carregado como instrução.
+- `scripts/context_intake.py scan` ignora, sem diferenciar caixa, `CLAUDE.md`, `CLAUDE.local.md`,
+  `AGENTS.md`, `AGENTS.override.md`, `GEMINI.md`, `SKILL.md`, `copilot-instructions.md`,
+  `*.instructions.md`, `*.mdc` e toda pasta com ponto, listando cada um entre os ignorados:
+  copiado para `docs/input/`, um `CLAUDE.md` seria carregado como instrução.
 - `/bks:canonize` inventaria `{projeto}/docs/input` e `{projeto}/docs/design`; rodado da raiz do
   vault, pelo item 7 do `--from`, o caminho relativo apontava para o vault.
 

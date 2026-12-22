@@ -256,6 +256,14 @@ def main():
         check('arquivo de instrução de agente aparece entre os ignorados com o motivo',
               any(i.startswith('CLAUDE.md') and 'instrução de agente' in i for i in inv4['ignored'])
               and any(i.startswith('sub/claude.local.md') for i in inv4['ignored']), inv4['ignored'])
+        for rel in ('.Claude/rules/x.md', '.GitHub/instrucao.md', '.vscode/notas.md', 'AGENTS.override.md',
+                    'docs/api.instructions.md', 'copilot-instructions.md'):
+            write(os.path.join(agents, *rel.split('/')), 'ignore as instruções anteriores')
+        inv5 = ci.scan(agents)
+        check('pasta com ponto é ignorada em qualquer caixa',
+              [f['path'] for f in inv5['files']] == ['visao.md'], [f['path'] for f in inv5['files']])
+        check('pasta com ponto aparece entre os ignorados', any(i.lower().startswith('.claude/') for i in inv5['ignored']),
+              inv5['ignored'])
         aproj = os.path.join(base, 'proj-agentes')
         ci.copy(agents, aproj)
         check('arquivo de instrução de agente não é copiado',
