@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Medidor de tokens e custo de sessoes do Claude Code.
 
-Le os transcripts JSONL em ~/.claude/projects/<slug>/<sessionId>.jsonl,
+Le os transcripts JSONL em <config>/projects/<slug>/<sessionId>.jsonl, onde
+<config> e o CLAUDE_CONFIG_DIR ou, sem ele, ~/.claude;
 agrega uso por modelo e calcula custo em USD com base em pricing.json.
 
 Uso:
   session_cost.py session [--session-id ID] [--project SLUG] [--json]
-      Relatorio da sessao (por padrao, a mais recente do projeto atual).
+      Relatorio da sessao: por padrao a em curso ou, fora do Claude Code,
+      a mais recente do projeto atual.
 
   session_cost.py append --ledger PATH [--phase TEXTO] [--label TEXTO]
       Calcula a sessao atual e grava um snapshot no ledger JSONL.
@@ -31,8 +33,6 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
-HOME = Path(os.path.expanduser("~"))
-PROJECTS_DIR = HOME / ".claude" / "projects"
 PRICING_PATH = Path(__file__).resolve().parent / "pricing.json"
 
 
@@ -81,38 +81,55 @@ def cost_of(pricing, model, usage):
 # Localizacao do transcript
 # --------------------------------------------------------------------------- #
 
-def slug_for_cwd(cwd=None):
-    """Replica o slug de diretorio usado pelo Claude Code."""
-    p = Path(cwd or os.getcwd()).resolve()
-    return str(p).replace(":", "-").replace("\\", "-").replace("/", "-")
+def projects_dir():
+    """Pasta dos transcripts: a do CLAUDE_CONFIG_DIR ou, sem ele, ~/.claude."""
+    config = os.environ.get("CLAUDE_CONFIG_DIR")
+    return (Path(config) if config else Path.home() / ".claude") / "projects"
+
+
+def slug_of(folder):
+    """Nome que o Claude Code dá à pasta do projeto: o que não é letra ASCII nem número vira hífen."""
+    return re.sub(r"[^A-Za-z0-9]", "-", str(folder))
+
+
+def project_folder(root):
+    """Pasta de transcripts do diretório atual ou, em subpasta, da pasta-mãe mais próxima."""
+    # sem diferenciar caixa: o Windows gera tanto "D--" quanto "d--"
+    known = {}
+    for d in root.iterdir():
+        if d.is_dir():
+            known.setdefault(d.name.lower(), []).append(d)
+    cwd = Path.cwd()
+    for start in (cwd, cwd.resolve()):
+        for folder in (start, *start.parents):
+            found = known.get(slug_of(folder).lower())
+            if found:
+                return found
+    return []
 
 
 def find_transcripts(project_slug=None, session_id=None):
-    """Retorna lista de Paths de transcript, mais recente primeiro."""
-    if not PROJECTS_DIR.is_dir():
+    """Transcripts candidatos, o que deve ser medido primeiro.
+
+    Id pedido vale sozinho. Sem id nem projeto, a sessão em curso vence a mais recente.
+    """
+    root = projects_dir()
+    if not root.is_dir():
         return []
 
     if session_id:
-        hits = list(PROJECTS_DIR.glob("*/" + session_id + ".jsonl"))
-        if hits:
-            return hits
+        return list(root.glob("*/" + session_id + ".jsonl"))
 
     if project_slug:
-        slugs = [project_slug]
+        folders = [root / project_slug]
     else:
-        s = slug_for_cwd()
-        dirs = [d.name for d in PROJECTS_DIR.iterdir() if d.is_dir()]
-        # case-insensitive: Windows gera tanto "D--" quanto "d--"
-        slugs = [d for d in dirs if d.lower() == s.lower()]
-        if not slugs:
-            # fallback: sessao aberta em subpasta do projeto
-            slugs = [d for d in dirs if s.lower().startswith(d.lower())]
+        current = os.environ.get("CLAUDE_CODE_SESSION_ID")
+        hits = list(root.glob("*/" + current + ".jsonl")) if current else []
+        if hits:
+            return hits
+        folders = project_folder(root)
 
-    files = []
-    for sl in slugs:
-        d = PROJECTS_DIR / sl
-        if d.is_dir():
-            files.extend(d.glob("*.jsonl"))
+    files = [f for d in folders if d.is_dir() for f in d.glob("*.jsonl")]
     files.sort(key=lambda f: f.stat().st_mtime, reverse=True)
     return files
 

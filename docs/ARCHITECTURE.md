@@ -281,6 +281,11 @@ O que essa tabela **nao** faz e somar ao custo. A notificacao traz tokens, nao t
 exibido e o que o agente declara. Multiplicar token por preco de um tier inferido produziria um
 numero com aparencia de medida e fundamento de suposicao.
 
+O script mede a sessão em curso, pelo id que o Claude Code põe no ambiente. Antes valia o
+transcript mais recente do projeto, que com duas sessões abertas podia ser o da outra. Pelo mesmo
+motivo, um `--session-id` que não existe dá erro: um custo atribuído à sessão errada entra no
+ledger sem ninguém notar, e a medição pulada aparece.
+
 ### Como comparar um tier contra outro
 
 O `planner` subiu para Opus em 2026-09-15, para medicao. A pergunta que isso abre — Opus paga o

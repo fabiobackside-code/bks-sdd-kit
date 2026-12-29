@@ -20,6 +20,13 @@ Mudanças relevantes do `bks-sdd-kit`, da mais recente para a mais antiga. Forma
   criar arquivo em `.states/`. Workspace antigo segue legível: o `--continue` lê o `.states/` quando
   ele é o mais recente e oferece levar o conteúdo para o `STATUS.md`.
 
+### Corrigido
+- `session_cost.py`: não achava a sessão quando o Claude Code usa `CLAUDE_CONFIG_DIR` ou quando o
+  caminho do projeto tem ponto, espaço, sublinhado ou acento, e o `/bks:save` pulava a medição.
+- `session_cost.py`: podia medir a sessão errada. Agora mede a sessão em curso, e não a mais
+  recente do projeto; `--session-id` inexistente dá erro; subpasta usa a pasta-mãe mais próxima.
+  Ganhou o `tests/test_session_cost.py`.
+
 ## [1.8.0] — 2026-12-29
 
 ### Adicionado
