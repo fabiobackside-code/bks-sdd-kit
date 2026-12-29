@@ -590,6 +590,18 @@ custa menos de dois segundos nos projetos medidos. O script lê o XML e não ava
 condicional ou montado com variável aparece como está escrito. Só .NET entra por enquanto; Go e
 TypeScript seguem com a leitura da skill.
 
+### O estado da sessão mora só no `STATUS.md`
+
+A `bks-sdd` nasceu antes do `STATUS.md` e guardava o estado em `workspace-*/.states/`, um arquivo
+novo a cada fase. O resto do kit usa o `STATUS.md`: o hook de início de sessão o carrega, o
+`/bks:brain` o lê e o `/bks:save` o reescreve. Com as duas memórias, quem fechava com `/bks:save` e
+retomava com `--continue` recebia o estado antigo.
+
+Agora a `bks-sdd` lê e atualiza o `STATUS.md` da raiz do diretório de trabalho, que é onde os outros
+três o procuram. As fases mexem só nas seções de estado e deixam as demais como estão. A troca custa
+o histórico de estados por fase; o que foi feito em cada sessão continua em `.logs/`. O `.states/` de
+workspace antigo é lido quando é o mais recente, e nunca apagado.
+
 ## Consumidores
 
 O kit foi extraido de um vault em uso. Os projetos que o consomem continuam sendo a fonte de

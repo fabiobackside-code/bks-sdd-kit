@@ -8,12 +8,12 @@ Este documento descreve o papel de cada folder e arquivo dentro de um workspace 
 ## Estrutura completa
 
 ```
+STATUS.md                   ← onde o trabalho parou; fica ao lado do workspace
 workspace-[nome]/
 ├── .logs/
 │   ├── session-YYYY-MM-DD.md
 │   ├── cost-ledger.jsonl   ← telemetria de tokens/custo (Fase 7)
 │   └── COST-REPORT-*.md    ← relatorio final de custo do processo
-├── .states/
 ├── research/
 │   ├── links.md
 │   └── PRD.md              ← gerado pelo comando /bks-sdd --prd
@@ -74,29 +74,22 @@ python "${CLAUDE_PLUGIN_ROOT}/scripts/session_cost.py" report   --ledger "worksp
 
 ---
 
-### `.states/`
+### `STATUS.md`
 
-**Papel:** Snapshots do estado da sessão para garantir continuidade entre conversas com o Claude.
+**Papel:** Dizer onde o trabalho parou, o que trava e qual é o próximo passo, para a próxima
+sessão retomar sem reler a conversa.
 
-O Claude tem um limite de contexto por sessão. Este folder resolve o problema da "amnésia":
-antes de encerrar uma sessão (ou automaticamente quando necessário), a skill salva um
-snapshot completo do estado — o que foi feito, onde você está, o que vem a seguir.
+Fica na raiz do diretório de trabalho, ao lado do `workspace-[nome]/`. É um arquivo só para o
+workspace inteiro, e o mesmo que o `/bks:brain` lê e o `/bks:save` reescreve.
 
-**Quando é usado:**
-- Automaticamente ao criar o workspace (estado inicial)
-- Antes de operações longas (geração de PRD, criação de projetos)
-- Ao executar `/bks-sdd --tan` ou `/bks-sdd --clear` (encerramento controlado)
-- Proativamente a cada ~20 trocas de mensagens
+**Quando é usado:** A skill o atualiza no lugar ao fim de cada fase, antes de operação longa e no
+encerramento (`/bks-sdd --tan` ou `/bks-sdd --clear`). O histórico fica em `.logs/`.
 
-**Como usar:** Na próxima sessão, execute `/bks-sdd --continue`. A skill vai ler o estado
-mais recente e retomar de onde você parou.
+**Como usar:** Na próxima sessão, execute `/bks-sdd --continue`.
 
-**Tipos de arquivo:**
-- `state-initial-[timestamp].md` — estado criado na inicialização do workspace
-- `state-[timestamp].md` — snapshots intermediários durante o trabalho
-- `state-final-[timestamp].md` — estado salvo no encerramento controlado (`--tan`)
-
-**Não apague.** São o mecanismo de memória do seu workspace.
+**Workspace antigo:** até a versão 1.8.0, o estado era gravado em `.states/` dentro do workspace.
+O `--continue` ainda lê essa pasta quando ela é a mais recente e oferece levar o conteúdo para o
+`STATUS.md`. Nada novo é gravado nela.
 
 ---
 
@@ -187,7 +180,7 @@ Este workspace implementa os princípios de Harness Engineering:
 
 | Componente Harness | Implementação no Workspace |
 |---|---|
-| **Memory** | `.states/` — snapshots que eliminam a amnésia entre sessões |
+| **Memory** | `STATUS.md` — o estado que a próxima sessão lê para retomar |
 | **Bootstrap** | `.logs/` — histórico que permite reinicialização rápida do contexto |
 | **Feed Forward** | `research/` → `plan/` → `projects/` — instrução estruturada antes da ação |
 | **Sensors** | `spec/tests/` — cenários de teste definidos antes da implementação (Fase 6) |

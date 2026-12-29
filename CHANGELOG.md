@@ -15,6 +15,10 @@ Mudanças relevantes do `bks-sdd-kit`, da mais recente para a mais antiga. Forma
 ### Alterado
 - `bks-dotnet-solutions` roda o `conventions.py` antes de gerar em projeto que já tem código, e o
   `antes-de-gerar.md` diz como usar a saída.
+- `bks-sdd`: o estado da sessão fica só no `STATUS.md` da raiz, o mesmo do `/bks:brain` e do
+  `/bks:save`. O `--continue` lê dele, e as fases, o `--tan` e o `--clear` o atualizam no lugar de
+  criar arquivo em `.states/`. Workspace antigo segue legível: o `--continue` lê o `.states/` quando
+  ele é o mais recente e oferece levar o conteúdo para o `STATUS.md`.
 
 ## [1.8.0] — 2026-12-29
 

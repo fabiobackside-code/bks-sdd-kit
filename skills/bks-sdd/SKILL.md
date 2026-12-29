@@ -37,9 +37,9 @@ Esta skill orquestra o fluxo BKS de Spec-Driven Development. Foi projetada para 
 
 | Fase | Descrição | Comandos | Status |
 |------|-----------|----------|--------|
-| 0 | Workspace Bootstrap — cria estrutura, `.states`, `.logs` | `/bks-sdd` | ✅ Ativa |
+| 0 | Workspace Bootstrap — cria estrutura, `STATUS.md`, `.logs` | `/bks-sdd` | ✅ Ativa |
 | 1 | PRD de Workspace — gera `PRD.md` a partir do `\research` | `/bks-sdd --prd` | ✅ Ativa |
-| 1.5 | Session Management — snapshots de estado, continuidade, limpeza | `--continue`, `--tan`, `--clear` | ✅ Ativa |
+| 1.5 | Session Management — estado no `STATUS.md`, continuidade, limpeza | `--continue`, `--tan`, `--clear` | ✅ Ativa |
 | 2 | Projetos Internos — cria `\project-[nome]` com estrutura RPI | `/bks-sdd --project` | ✅ Ativa |
 | 3 | PRD de Projeto — gera `PRD-[nome].md` por projeto | `/bks-sdd --project-prd` | ✅ Ativa |
 | 4 | Plano Macro — gera `PLAN-[nome].md` orientando specs | `/bks-sdd --project-plan` | ✅ Ativa |
@@ -67,7 +67,7 @@ atual (diretório montado do usuário).
 
 **Se já existir um workspace:**
 - Informar ao usuário: *"Encontrei um workspace existente: `workspace-[nome]`. Não criarei um novo. Recuperando a sessão mais recente..."*
-- Executar o fluxo de `--continue` (Fase 1.5) para carregar o último estado salvo.
+- Executar o fluxo de `--continue` (Fase 1.5) para retomar pelo `STATUS.md`.
 - Não prosseguir com a criação.
 
 **Se não existir nenhum workspace:**
@@ -90,9 +90,9 @@ Apresentar ao usuário o resumo do que será criado e pedir confirmação:
 > *Vou criar a estrutura abaixo. Confirma?*
 >
 > ```
+> STATUS.md                ← onde o trabalho parou; se já existir, só é atualizado
 > workspace-[nome]/
 > ├── .logs/
-> ├── .states/
 > ├── research/
 > │   └── links.md
 > ├── plan/
@@ -107,11 +107,10 @@ Aguardar confirmação explícita ("sim", "pode criar", "ok", "confirmo", ou equ
 Após confirmação, criar a seguinte estrutura no diretório de trabalho do usuário:
 
 ```
+STATUS.md
 workspace-[nome]/
 ├── .logs/
 │   └── session-[YYYY-MM-DD].md
-├── .states/
-│   └── state-initial-[YYYY-MM-DDTHH-MM].md
 ├── research/
 │   └── links.md
 ├── plan/
@@ -130,27 +129,14 @@ workspace-[nome]/
 - Resultado: Estrutura criada com sucesso
 ```
 
-**Arquivo `.states/state-initial-[YYYY-MM-DDTHH-MM].md`** — criar com:
-```markdown
-# Estado Inicial — [YYYY-MM-DDTHH:MM]
-
-**Workspace:** workspace-[nome]
-**Fase ativa:** 0 — Bootstrap concluído
-**Próximo passo sugerido:** Adicionar arquivos de pesquisa em `research/` e executar `/bks-sdd --prd`
-
-## Contexto da sessão
-[Resumo do que foi declarado pelo usuário nesta sessão — objetivos, restrições, produto em mente]
-
-## Estrutura criada
-- `.logs/` — logs de sessão por data
-- `.states/` — snapshots de estado para continuidade entre sessões
-- `research/` — pesquisa e inputs primários para gerar o PRD
-- `plan/` — plano macro do workspace (gerado futuramente)
-- `projects/` — projetos internos com ciclos RPI próprios
-
-## Questões em aberto
-[Qualquer dúvida ou gap não resolvido na conversa até aqui]
-```
+**Arquivo `STATUS.md`** — fica na raiz do diretório de trabalho, ao lado do `workspace-[nome]/`.
+Se não existir, criar a partir de `${CLAUDE_PLUGIN_ROOT}/templates/project-skeleton/STATUS.md`,
+sem deixar marcador `{{...}}` por preencher: seção sem conteúdo ainda recebe "Nada até aqui."
+Se já existir, atualizar como descrito na Fase 1.5. Conteúdo inicial:
+- **Em uma frase:** workspace `workspace-[nome]` criado, com o objetivo que o usuário declarou
+- **Fase atual:** 0 — Bootstrap concluído
+- **Próximo passo:** adicionar arquivos de pesquisa em `research/` e executar `/bks-sdd --prd`
+- **Aberto:** dúvidas e lacunas não resolvidas na conversa até aqui
 
 **Arquivo `research/links.md`** — criar com:
 ```markdown
@@ -257,7 +243,7 @@ Após gerar o PRD, registrar no `.logs/session-[data].md`:
   Gaps identificados: [sim/não — quais]
 ```
 
-Criar snapshot em `.states/state-[YYYY-MM-DDTHH-MM].md` com o contexto atual.
+Atualizar o `STATUS.md` (Fase 1.5).
 
 Orientar o usuário:
 > *"PRD.md gerado em `research/`. Revise e, quando estiver satisfeito, execute `/bks-sdd --tan` para encerrar com segurança ou `/bks-sdd --project` para criar projetos internos."*
@@ -282,10 +268,15 @@ em qualquer momento, independente da fase ativa.
 **Fluxo:**
 1. Localizar folder `workspace-*` no diretório de trabalho.
 2. Se não encontrar: *"Não encontrei nenhum workspace ativo. Execute `/bks-sdd` para criar um."*
-3. Listar arquivos em `.states/` ordenados por data (mais recente primeiro).
-4. Ler o estado mais recente.
+3. Ler o `STATUS.md` da raiz do diretório de trabalho.
+4. Workspace criado por versão anterior guarda o estado em `workspace-[nome]/.states/`. Se não
+   houver `STATUS.md`, ou se o arquivo mais recente de `.states/` for posterior à "Última
+   atualização" dele, ler esse arquivo, dizer de onde veio o estado e oferecer levá-lo para o
+   `STATUS.md`. Se forem do mesmo dia e o `STATUS.md` não trouxer a hora, mostrar os dois e
+   perguntar qual vale. Não gravar nem apagar nada em `.states/`. Sem nenhum dos dois, dizer que não há
+   estado registrado e mostrar o `--status`.
 5. Apresentar resumo:
-   > *"Sessão de [data/hora] recuperada.*
+   > *"Estado de [última atualização] recuperado.*
    > *- Workspace: `workspace-[nome]`*
    > *- Fase ativa: [fase]*
    > *- Último passo: [descrição]*
@@ -309,16 +300,13 @@ em qualquer momento, independente da fase ativa.
 **Fluxo:**
 1. Avisar: *"Vou salvar o estado atual e encerrar a sessão. Confirma?"*
 2. Aguardar confirmação.
-3. Criar `.states/state-final-[YYYY-MM-DDTHH-MM].md` com:
-   - Fase ativa no momento do encerramento
-   - Resumo de tudo que foi feito na sessão
-   - Próximos passos sugeridos
-   - Questões em aberto
+3. Atualizar o `STATUS.md`, como descrito em "Estado da sessão", abaixo. O resumo do que foi feito
+   vai para o log, no passo 4.
 4. Adicionar entrada final no log:
    ```
    ## Sessão encerrada: [HH:MM]
    - Comando: /bks-sdd --tan
-   - Estado salvo: state-final-[timestamp].md
+   - Estado salvo: STATUS.md
    - Resumo: [síntese da sessão]
    ```
 5. **Registrar e exibir o consumo da sessão** (Fase 7 — obrigatório, nunca pular):
@@ -333,9 +321,8 @@ em qualquer momento, independente da fase ativa.
 
    > _Acumulado do processo até aqui: **[N] tokens — [US$ X]**._
 
-   Copiar a mesma tabela para a seção `## Consumo da sessão` do
-   `state-final-[timestamp].md` criado no passo 3, para que o `--continue` da próxima
-   sessão já mostre de onde o custo partiu.
+   Copiar a mesma tabela para a entrada final do log, criada no passo 4. No `STATUS.md` ela não
+   entra: o `--continue` lê o acumulado direto do ledger.
 
 6. Confirmar: *"Estado salvo. Use `/bks-sdd --continue` na próxima sessão para retomar."*
 
@@ -347,30 +334,27 @@ em qualquer momento, independente da fase ativa.
 consumo da sessão). O objetivo é que o usuário nunca perca nem o estado nem a contabilidade
 de custo ao limpar a janela de conversa do Claude.
 
-### Snapshot automático (proativo)
+### Estado da sessão — `STATUS.md`
 
-Criar snapshot automaticamente:
-- Antes de qualquer operação longa (geração de PRD, criação de projeto)
-- Quando o contexto da conversa estiver ficando extenso (~20 trocas de mensagens)
+O estado mora num arquivo só, o `STATUS.md` da raiz do diretório de trabalho. É o mesmo que o
+início da sessão carrega, que o `/bks:brain` lê e que o `/bks:save` reescreve.
 
-**Formato do arquivo de estado:**
-```markdown
-# Estado — [YYYY-MM-DDTHH:MM]
+**Quando atualizar:**
+- Onde uma fase manda atualizar o `STATUS.md`
+- Antes de operação longa (geração de PRD, criação de projeto)
+- Quando a conversa ficar extensa (~20 trocas de mensagens)
+- No `--tan` e no `--clear`
 
-**Workspace:** workspace-[nome]
-**Fase ativa:** [número e nome]
-**Último comando:** [comando]
-**Próximo passo sugerido:** [descrição]
+**O que atualizar**, no lugar, sem acrescentar histórico:
+- **Última atualização:** data e hora, `[YYYY-MM-DDTHH:MM]`
+- **Em uma frase:** onde o workspace está, com o último comando concluído
+- **Fase atual:** número e nome da fase, e o projeto e a feature em foco
+- **O que trava:** decisão ou aprovação pendente; bloqueio resolvido sai
+- **Próximo passo:** o comando a executar
+- **Aberto:** lacunas que não travam
 
-## Contexto da sessão
-[Síntese do que foi feito e declarado pelo usuário]
-
-## Artefatos gerados
-- [lista de arquivos criados ou modificados nesta sessão]
-
-## Questões em aberto
-- [gaps ou decisões pendentes]
-```
+As outras seções ficam como estão. O histórico vai para `.logs/`. Se o `STATUS.md` não existir,
+criar como no Passo 0.4.
 
 ### Comando: `/help-workspace`
 
@@ -437,7 +421,7 @@ Checar se já existe `workspace-[nome]/projects/project-[nome-do-projeto]/`.
 **Se já existir:**
 > *"O projeto `project-[nome]` já existe. Deseja abri-lo e continuar de onde parou?"*
 
-Se o usuário confirmar, ler o estado mais recente em `.states/` do workspace e retomar.
+Se o usuário confirmar, executar o fluxo de `--continue` (Fase 1.5) com este projeto em foco.
 Se não, pedir um nome diferente.
 
 ### Passo 2.3 — Confirmar antes de criar
@@ -512,7 +496,7 @@ Adicionar entrada no `.logs/session-[data].md` do workspace:
   Resultado: Estrutura RPI criada em projects/project-[nome-do-projeto]/
 ```
 
-Criar snapshot em `.states/state-[YYYY-MM-DDTHH-MM].md` com o contexto atualizado.
+Atualizar o `STATUS.md` (Fase 1.5).
 
 ### Passo 2.6 — Comunicar o resultado
 
@@ -626,7 +610,7 @@ Registrar no `.logs/session-[data].md`:
   Gaps identificados: [sim/não — quais]
 ```
 
-Criar snapshot em `.states/state-[YYYY-MM-DDTHH-MM].md`.
+Atualizar o `STATUS.md` (Fase 1.5).
 
 Orientar o usuário:
 > *"PRD-[nome-do-projeto].md gerado. Revise o documento e, quando aprovado, execute `/bks-sdd --project-plan` para gerar o plano macro de execução."*
@@ -780,7 +764,7 @@ Registrar no `.logs/session-[data].md`:
   Questões em aberto: [N]
 ```
 
-Criar snapshot em `.states/state-[YYYY-MM-DDTHH-MM].md`.
+Atualizar o `STATUS.md` (Fase 1.5).
 
 Orientar o usuário:
 > *"PLAN-[nome-do-projeto].md gerado em `plan/`. O plano lista [N] features previstas. Revise, ajuste prioridades e questões em aberto. Quando aprovado, as features estão prontas para entrar na Fase 5 (Feature Specs)."*
@@ -947,7 +931,7 @@ Registrar no `.logs/session-[data].md`:
   Status: Aprovada
 ```
 
-Criar snapshot em `.states/state-[YYYY-MM-DDTHH-MM].md`.
+Atualizar o `STATUS.md` (Fase 1.5).
 
 ---
 
@@ -1080,7 +1064,7 @@ Registrar no `.logs/session-[data].md`:
   Arquivos criados: spec/tasks/TASK-[id]-*.md (N arquivos)
 ```
 
-Criar snapshot em `.states/state-[YYYY-MM-DDTHH-MM].md`.
+Atualizar o `STATUS.md` (Fase 1.5).
 
 Orientar o usuário:
 > *"[N] tasks geradas para F[N] — [nome]. A ordem respeita TDD: tasks de teste primeiro (RED),
@@ -1234,7 +1218,7 @@ Registrar no `.logs/session-[data].md`:
   Cenários de borda: [N]
 ```
 
-Criar snapshot em `.states/state-[YYYY-MM-DDTHH-MM].md`.
+Atualizar o `STATUS.md` (Fase 1.5).
 
 ---
 
@@ -1441,12 +1425,12 @@ Registrar no `.logs/session-[data].md`:
   Artefatos: IMPL-[feature].md; tasks inicializadas no TodoWrite
 ```
 
-Criar snapshot em `.states/state-[YYYY-MM-DDTHH-MM].md`.
+Atualizar o `STATUS.md` (Fase 1.5).
 
 Orientar o usuário:
 > *"IMPL-[feature].md criado. Ciclo de implementação iniciado para F[N] — [nome].*
 > *[N] tasks pendentes. Próximo passo: `/bks-sdd --task-run TASK-001` para iniciar a primeira task.*
-> *Se encerrar a sessão antes de terminar, use `/bks-sdd --continue` na próxima sessão — o estado será recuperado automaticamente."*
+> *Se encerrar a sessão antes de terminar, use `/bks-sdd --continue` na próxima sessão — o `STATUS.md` diz de onde retomar."*
 
 ---
 
@@ -1658,7 +1642,7 @@ automático [`memory/documentação.md`].
 3. Atualizar `OUTPUT-TASK-[id].md`: timestamp de conclusão + lista de cenários verificados + `Status: Concluída`
 4. Verificar se todas as tasks da feature foram concluídas (todas `completed` no TodoWrite):
    - Se sim: atualizar `FEAT-[nome].md` `**Status:**` → `Concluída`
-5. Registrar no log e salvar snapshot.
+5. Registrar no log. Atualizar o `STATUS.md` (Fase 1.5).
 6. **Sem pausas.** Avançar diretamente: verificar a próxima task `pending` no TodoWrite e
    chamar internamente `--task-run TASK-[próxima]` se houver dependências resolvidas. Informar:
    > *"✅ TASK-[id] concluída automaticamente. Progresso: [X/N tasks]. Iniciando TASK-[próxima]..."*
@@ -1705,7 +1689,7 @@ Aguardar resposta do usuário antes de prosseguir.
 4. Verificar se todas as tasks da feature foram concluídas (todas `completed` no TodoWrite):
    - Se sim: atualizar `FEAT-[nome].md` `**Status:**` → `Concluída`
    - Informar: *"Todas as tasks da feature F[N] — [nome] foram concluídas! ✅"*
-5. Registrar no log e salvar snapshot.
+5. Registrar no log. Atualizar o `STATUS.md` (Fase 1.5).
 6. Orientar e aguardar próximo comando do usuário:
    > *"TASK-[id] concluída ✅. Progresso: [X/N tasks].*
    > *Próximo passo: `/bks-sdd --task-run TASK-[próxima]`"*
