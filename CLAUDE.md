@@ -44,8 +44,10 @@ máquina, e a mudança vale na sessão seguinte. Pelo GitHub, ele roda da cópia
 
 `python tests/test_structure.py` — o arquivo continua íntegro. Roda em segundos, sem custo.
 
-Mudança em `scripts/app_map.py`, `scripts/backlog.py` ou `scripts/context_intake.py` pede também
-`python tests/test_app_map.py`, `python tests/test_backlog.py` e `python tests/test_context_intake.py`.
+Mudança em `scripts/app_map.py`, `scripts/backlog.py`, `scripts/context_intake.py`,
+`scripts/conventions.py` ou `scripts/session_cost.py` pede também o teste de mesmo nome: `python tests/test_app_map.py`,
+`python tests/test_backlog.py`, `python tests/test_context_intake.py`,
+`python tests/test_conventions.py` ou `python tests/test_session_cost.py`.
 
 Mudança em `skills/bks-*-solutions/references/architecture-tests.md` pede também
 `python tests/test_arch_sensors.py`: monta um projeto mínimo por stack, prova que o limpo passa e

@@ -4,6 +4,36 @@ Mudanças relevantes do `bks-sdd-kit`, da mais recente para a mais antiga. Forma
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.9.0] — 2026-12-29
+
+### Adicionado
+- `scripts/conventions.py`, só biblioteca padrão, com `tests/test_conventions.py`: mostra as
+  convenções que um projeto .NET já pratica — formato da solution, versão do .NET, namespace,
+  pastas, teste e pacotes —, com a contagem e um arquivo de origem. Item com mais de um padrão sai
+  como `DIVERGE`. Apontado para uma subpasta, acha a solution e os `Directory.*.props` das pastas
+  acima, até a raiz do repositório. Só lê e não grava nada.
+
+### Alterado
+- `bks-dotnet-solutions` roda o `conventions.py` antes de gerar em projeto que já tem código, e o
+  `antes-de-gerar.md` diz como usar a saída.
+- `bks-sdd`: o estado da sessão fica só no `STATUS.md` da raiz, o mesmo do `/bks:brain` e do
+  `/bks:save`. O `--continue` lê dele, e as fases, o `--tan` e o `--clear` o atualizam no lugar de
+  criar arquivo em `.states/`. Workspace antigo segue legível: o `--continue` lê o `.states/` quando
+  ele é o mais recente e oferece levar o conteúdo para o `STATUS.md`.
+
+### Corrigido
+- `session_cost.py`: não achava a sessão quando o Claude Code usa `CLAUDE_CONFIG_DIR` ou quando o
+  caminho do projeto tem ponto, espaço, sublinhado ou acento, e o `/bks:save` pulava a medição.
+- `session_cost.py`: podia medir a sessão errada. Agora mede a sessão em curso, e não a mais
+  recente do projeto; `--session-id` inexistente dá erro; subpasta usa a pasta-mãe mais próxima.
+  Ganhou o `tests/test_session_cost.py`.
+- `pricing.json`: preços da página oficial em 2026-12-29, com uma entrada por versão. Antes, o
+  Opus 5.6 e o 5.5 saíam pelo preço do Opus 5, mais caro, e sem aviso.
+- `session_cost.py`: versão de modelo fora da tabela e modo rápido contam zero, com o aviso
+  `custo incompleto` em `session`, `append` e `report`. O Haiku 5.5 é cobrado pela faixa de cada
+  chamada, que muda acima de 100 mil tokens de prompt.
+- `app_map.py`: a estimativa do parecer usa o `claude-opus-5-6` como modelo padrão.
+
 ## [1.8.0] — 2026-12-29
 
 ### Adicionado

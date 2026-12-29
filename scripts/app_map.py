@@ -34,7 +34,7 @@ SKIP_DIRS = {'bin', 'obj', 'node_modules', '.git', '.vs', '.idea', 'TestResults'
 OTHER_STACKS = (('package.json', 'Node'), ('go.mod', 'Go'), ('pom.xml', 'Java'), ('build.gradle', 'Java'),
                 ('composer.json', 'PHP'), ('pyproject.toml', 'Python'), ('requirements.txt', 'Python'))
 CRITERIA = {'.NET': 'dotnet.md', 'SQL': 'sql.md'}
-DEFAULT_MODEL = 'claude-opus-5'
+DEFAULT_MODEL = 'claude-opus-5-6'
 OUTPUT_TOKENS_PER_REPORT = 12000
 TOKENS_PER_ROLE = 8000
 LONG_METHOD = 30

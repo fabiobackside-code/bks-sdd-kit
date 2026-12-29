@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Medidor de tokens e custo de sessoes do Claude Code.
 
-Le os transcripts JSONL em ~/.claude/projects/<slug>/<sessionId>.jsonl,
+Le os transcripts JSONL em <config>/projects/<slug>/<sessionId>.jsonl, onde
+<config> e o CLAUDE_CONFIG_DIR ou, sem ele, ~/.claude;
 agrega uso por modelo e calcula custo em USD com base em pricing.json.
 
 Uso:
   session_cost.py session [--session-id ID] [--project SLUG] [--json]
-      Relatorio da sessao (por padrao, a mais recente do projeto atual).
+      Relatorio da sessao: por padrao a em curso ou, fora do Claude Code,
+      a mais recente do projeto atual.
 
   session_cost.py append --ledger PATH [--phase TEXTO] [--label TEXTO]
       Calcula a sessao atual e grava um snapshot no ledger JSONL.
@@ -31,8 +33,6 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
-HOME = Path(os.path.expanduser("~"))
-PROJECTS_DIR = HOME / ".claude" / "projects"
 PRICING_PATH = Path(__file__).resolve().parent / "pricing.json"
 
 
@@ -54,11 +54,22 @@ def resolve_model(pricing, model):
     alias = pricing.get("aliases", {}).get(model)
     if alias and alias in models:
         return alias
-    # tenta prefixo (ex.: claude-opus-5-20260101 -> claude-opus-5)
-    for known in models:
-        if model.startswith(known):
-            return known
-    return None
+    # só a data sai do nome: versão nova não herda o preço da antiga
+    undated = re.sub(r"-\d{8}$", "", model)
+    return undated if undated in models else None
+
+
+def billed_as(pricing, model, usage):
+    """Nome sob o qual a chamada é cobrada: o modelo, a faixa de prompt longo ou o modo rápido."""
+    if usage.get("speed") == "fast":
+        return model + " (fast)"
+    tier = pricing.get("long_prompt", {}).get(model)
+    if tier:
+        prompt = sum(usage.get(k) or 0 for k in ("input_tokens", "cache_read_input_tokens",
+                                                 "cache_creation_input_tokens"))
+        if prompt > tier["above"]:
+            return tier["priced_as"]
+    return model
 
 
 def cost_of(pricing, model, usage):
@@ -81,38 +92,55 @@ def cost_of(pricing, model, usage):
 # Localizacao do transcript
 # --------------------------------------------------------------------------- #
 
-def slug_for_cwd(cwd=None):
-    """Replica o slug de diretorio usado pelo Claude Code."""
-    p = Path(cwd or os.getcwd()).resolve()
-    return str(p).replace(":", "-").replace("\\", "-").replace("/", "-")
+def projects_dir():
+    """Pasta dos transcripts: a do CLAUDE_CONFIG_DIR ou, sem ele, ~/.claude."""
+    config = os.environ.get("CLAUDE_CONFIG_DIR")
+    return (Path(config) if config else Path.home() / ".claude") / "projects"
+
+
+def slug_of(folder):
+    """Nome que o Claude Code dá à pasta do projeto: o que não é letra ASCII nem número vira hífen."""
+    return re.sub(r"[^A-Za-z0-9]", "-", str(folder))
+
+
+def project_folder(root):
+    """Pasta de transcripts do diretório atual ou, em subpasta, da pasta-mãe mais próxima."""
+    # sem diferenciar caixa: o Windows gera tanto "D--" quanto "d--"
+    known = {}
+    for d in root.iterdir():
+        if d.is_dir():
+            known.setdefault(d.name.lower(), []).append(d)
+    cwd = Path.cwd()
+    for start in (cwd, cwd.resolve()):
+        for folder in (start, *start.parents):
+            found = known.get(slug_of(folder).lower())
+            if found:
+                return found
+    return []
 
 
 def find_transcripts(project_slug=None, session_id=None):
-    """Retorna lista de Paths de transcript, mais recente primeiro."""
-    if not PROJECTS_DIR.is_dir():
+    """Transcripts candidatos, o que deve ser medido primeiro.
+
+    Id pedido vale sozinho. Sem id nem projeto, a sessão em curso vence a mais recente.
+    """
+    root = projects_dir()
+    if not root.is_dir():
         return []
 
     if session_id:
-        hits = list(PROJECTS_DIR.glob("*/" + session_id + ".jsonl"))
-        if hits:
-            return hits
+        return list(root.glob("*/" + session_id + ".jsonl"))
 
     if project_slug:
-        slugs = [project_slug]
+        folders = [root / project_slug]
     else:
-        s = slug_for_cwd()
-        dirs = [d.name for d in PROJECTS_DIR.iterdir() if d.is_dir()]
-        # case-insensitive: Windows gera tanto "D--" quanto "d--"
-        slugs = [d for d in dirs if d.lower() == s.lower()]
-        if not slugs:
-            # fallback: sessao aberta em subpasta do projeto
-            slugs = [d for d in dirs if s.lower().startswith(d.lower())]
+        current = os.environ.get("CLAUDE_CODE_SESSION_ID")
+        hits = list(root.glob("*/" + current + ".jsonl")) if current else []
+        if hits:
+            return hits
+        folders = project_folder(root)
 
-    files = []
-    for sl in slugs:
-        d = PROJECTS_DIR / sl
-        if d.is_dir():
-            files.extend(d.glob("*.jsonl"))
+    files = [f for d in folders if d.is_dir() for f in d.glob("*.jsonl")]
     files.sort(key=lambda f: f.stat().st_mtime, reverse=True)
     return files
 
@@ -129,7 +157,7 @@ def empty_usage():
     }
 
 
-def parse_transcript(path):
+def parse_transcript(path, pricing):
     """Agrega uso por modelo. Deduplica por message.id (retries repetem a linha).
 
     Retorna (por_modelo, meta) onde meta tem first_ts/last_ts/session_id.
@@ -169,7 +197,7 @@ def parse_transcript(path):
                 if last_ts is None or ts > last_ts:
                     last_ts = ts
 
-            model = msg.get("model") or "desconhecido"
+            model = billed_as(pricing, msg.get("model") or "desconhecido", usage)
             acc = by_model.setdefault(model, empty_usage())
 
             cw = usage.get("cache_creation") or {}
@@ -266,6 +294,8 @@ def summarize(by_model, pricing):
     total_cost = 0.0
 
     for model, u in sorted(by_model.items()):
+        if not any(v for k, v in u.items() if k != "messages"):
+            continue
         c, resolved = cost_of(pricing, model, u)
         if resolved is None:
             unknown.append(model)
@@ -311,6 +341,11 @@ DISCLAIMER = ("_Custo estimado a partir dos tokens do transcript e da tabela de 
               % PRICING_PATH.name)
 
 
+def unpriced_warning(models):
+    return ("**(!) custo incompleto:** modelo sem preço em `pricing.json`, contado como 0: "
+            + ", ".join(models) + ". Atualize `%s`." % PRICING_PATH)
+
+
 def render_session(summary, meta, title="Consumo desta sessao"):
     out = []
     t = summary["total"]
@@ -344,9 +379,7 @@ def render_session(summary, meta, title="Consumo desta sessao"):
     out.append("Mensagens do assistente contabilizadas: " + str(t["messages"]))
     if summary["unknown_models"]:
         out.append("")
-        out.append("(!) Modelo sem preco em `pricing.json` (custo contado como 0): "
-                   + ", ".join(summary["unknown_models"])
-                   + ". Atualize `%s`." % PRICING_PATH)
+        out.append(unpriced_warning(summary["unknown_models"]))
     agentes = summary.get("agentes") or {}
     if agentes:
         out.append("")
@@ -379,7 +412,7 @@ def _load_session(args):
     files = find_transcripts(args.project, args.session_id)
     if not files:
         return None, None, None
-    by_model, meta = parse_transcript(files[0])
+    by_model, meta = parse_transcript(files[0], pricing)
     summary = summarize(by_model, pricing)
     summary["agentes"] = parse_subagents(files[0])
     return summary, meta, pricing
@@ -548,6 +581,11 @@ def cmd_report(args):
     out.append("**TOTAL GERAL: " + fmt_int(grand["billable_tokens"])
                + " tokens — " + fmt_usd(grand_cost) + "**")
     out.append("")
+    unpriced = sorted(m for m, u in by_model.items() if not u["cost_usd"]
+                      and any(u[k] for k in u if k not in ("messages", "cost_usd")))
+    if unpriced:
+        out.append(unpriced_warning(unpriced))
+        out.append("")
     out.append(DISCLAIMER)
     print("\n".join(out))
     return 0

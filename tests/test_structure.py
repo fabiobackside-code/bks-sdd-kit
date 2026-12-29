@@ -644,11 +644,35 @@ def test_author_context():
         text = read('skills', 'bks-%s-solutions' % stack, 'SKILL.md')
         check('bks-%s-solutions lê antes-de-gerar.md antes de gerar' % stack,
               'antes-de-gerar.md' in text and 'bks-standards' in text)
+    check('antes-de-gerar.md cita o conventions.py', 'conventions.py' in ref)
+    check('a skill .NET traz o comando do conventions.py',
+          '${CLAUDE_PLUGIN_ROOT}/scripts/conventions.py' in read('skills', 'bks-dotnet-solutions', 'SKILL.md'))
+    check('o conventions.py existe e tem teste',
+          all(os.path.isfile(os.path.join(ROOT, *p)) for p in (('scripts', 'conventions.py'),
+                                                              ('tests', 'test_conventions.py'))))
     premises = read('skills', 'bks-standards', 'references', 'bks-premises.md')
     check('as premissas apontam a wiki por ${BKS_KNOWLEDGE}, sem caminho relativo',
           '${BKS_KNOWLEDGE}/wiki/' in premises and '../../knowledge' not in premises)
     check('o hook de sessão tem teste', os.path.isfile(os.path.join(ROOT, 'hooks', 'tests', 'test_session_memory.py'))
           and 'test_session_memory.py' in read('hooks', 'tests', 'run.sh'))
+
+
+def test_single_session_memory():
+    print('\nmemória de sessão única na bks-sdd')
+    skill = read('skills', 'bks-sdd', 'SKILL.md')
+    workspace = read('skills', 'bks-sdd', 'references', 'workspace-structure.md')
+    resume = skill.split('### Comando: `--continue`', 1)[1].split('\n### ', 1)[0]
+    check('o --continue lê o STATUS.md antes do .states/ antigo',
+          0 <= resume.find('STATUS.md') < resume.find('.states/'))
+    for name, text in (('SKILL.md', skill), ('workspace-structure.md', workspace)):
+        check('%s não grava snapshot' % name, not re.search(r'snapshot|state-(initial|final|\[)', text, re.I))
+    tree = skill.split('### Passo 0.3', 1)[1].split('### Passo 0.5', 1)[0]
+    check('o workspace novo nasce com STATUS.md e sem .states/', 'STATUS.md' in tree and '.states' not in tree)
+    check('o template do STATUS.md é o do kit', 'templates/project-skeleton/STATUS.md' in skill
+          and os.path.isfile(os.path.join(ROOT, 'templates', 'project-skeleton', 'STATUS.md')))
+    check('cada fase que registra no log atualiza o STATUS.md',
+          skill.count('Atualizar o `STATUS.md` (Fase 1.5)') >= 10,
+          skill.count('Atualizar o `STATUS.md` (Fase 1.5)'))
 
 
 def main():
@@ -658,7 +682,7 @@ def main():
                test_hooks, test_invariants, test_profiles, test_renderers,
                test_evals, test_public_hygiene, test_severity_marks,
                test_canonize_reads_all_input, test_tests_cover_delivered_code, test_architecture_tests,
-               test_author_context):
+               test_author_context, test_single_session_memory):
         fn()
 
     print('\n%d verificacoes, %d falhas' % (checks, len(failures)))

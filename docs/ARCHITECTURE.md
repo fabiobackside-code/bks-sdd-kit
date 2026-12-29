@@ -281,6 +281,16 @@ O que essa tabela **nao** faz e somar ao custo. A notificacao traz tokens, nao t
 exibido e o que o agente declara. Multiplicar token por preco de um tier inferido produziria um
 numero com aparencia de medida e fundamento de suposicao.
 
+O script mede a sessão em curso, pelo id que o Claude Code põe no ambiente. Antes valia o
+transcript mais recente do projeto, que com duas sessões abertas podia ser o da outra. Pelo mesmo
+motivo, um `--session-id` que não existe dá erro: um custo atribuído à sessão errada entra no
+ledger sem ninguém notar, e a medição pulada aparece.
+
+O preço segue a mesma regra. O script aproximava pelo começo do nome, e o Opus 5.6 saía pelo preço
+do Opus 5. Agora cada versão tem a sua entrada no `pricing.json`; a que falta conta zero, e o
+relatório avisa que o custo está incompleto. O preço é aplicado quando a sessão é gravada, então o
+ledger antigo guarda os valores da tabela da época.
+
 ### Como comparar um tier contra outro
 
 O `planner` subiu para Opus em 2026-09-15, para medicao. A pergunta que isso abre — Opus paga o
@@ -571,6 +581,40 @@ saída passava de 10 mil bytes. Acima disso, o Claude Code grava a saída em arq
 no contexto, então o perfil ficava quase todo de fora. Agora o perfil tem prioridade, até 6.000
 caracteres, o `STATUS.md` fica com o resto de um total de 8.000, o acento sai como texto e o corte
 aponta o arquivo inteiro. O hook ganhou o teste que faltava.
+
+### Em projeto .NET com código, a convenção sai do código
+
+O `brain/engineering/` guarda o que o projeto escreveu, e o código guarda o que ele faz. Sem ler o
+segundo, a geração seguia o padrão da skill num projeto que já tinha outro. O
+`scripts/conventions.py` lê a solution, os projetos e os arquivos `.cs` e mostra formato da
+solution, versão do .NET, composição do namespace, pastas, bibliotecas de teste e pacotes com
+versão.
+
+O script conta e não escolhe. Quando o projeto usa dois padrões, os dois saem marcados com a
+contagem e um arquivo de exemplo, porque a maioria pode ser o legado que se quer abandonar. Um
+projeto dentro de um projeto de teste é massa de teste e fica fora da conta, e o script diz quantos
+foram.
+
+Rodado numa subpasta, ele procura a solution e os `Directory.*.props` nas pastas acima, até a raiz do
+repositório. Numa geração real a skill o rodou em `app/src`, com a solution em `app/`, e a resposta
+"nada encontrado" abria caminho para uma segunda solution.
+
+A saída vai só para a tela. Um arquivo gravado envelheceria sem ninguém notar, e rodar de novo
+custa menos de dois segundos nos projetos medidos. O script lê o XML e não avalia o MSBuild: valor
+condicional ou montado com variável aparece como está escrito. Só .NET entra por enquanto; Go e
+TypeScript seguem com a leitura da skill.
+
+### O estado da sessão mora só no `STATUS.md`
+
+A `bks-sdd` nasceu antes do `STATUS.md` e guardava o estado em `workspace-*/.states/`, um arquivo
+novo a cada fase. O resto do kit usa o `STATUS.md`: o hook de início de sessão o carrega, o
+`/bks:brain` o lê e o `/bks:save` o reescreve. Com as duas memórias, quem fechava com `/bks:save` e
+retomava com `--continue` recebia o estado antigo.
+
+Agora a `bks-sdd` lê e atualiza o `STATUS.md` da raiz do diretório de trabalho, que é onde os outros
+três o procuram. As fases mexem só nas seções de estado e deixam as demais como estão. A troca custa
+o histórico de estados por fase; o que foi feito em cada sessão continua em `.logs/`. O `.states/` de
+workspace antigo é lido quando é o mais recente, e nunca apagado.
 
 ## Consumidores
 

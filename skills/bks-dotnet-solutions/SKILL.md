@@ -60,6 +60,11 @@ Você deve:
 4. Cumprir as **Restrições Absolutas** (seção final): qualquer violação invalida a geração.
 5. Quando houver dúvida arquitetural, **pergunte ao usuário antes de implementar**. Tecnologia que não está nas listas entra como "outro": vira Port com o adapter a especificar, nunca uma biblioteca inventada.
 6. Antes do primeiro arquivo, ler `antes-de-gerar.md` e `dotnet-standards.md`, na skill `bks-standards`: as premissas do método, o perfil de quem vai manter o código e a experiência dos projetos, quando o vault existir. O cabeçalho da geração traz a linha `Lido:`.
+7. Em projeto que já tem `.csproj`, rodar antes do primeiro arquivo e seguir o que o código já pratica; item marcado `DIVERGE` se resolve como diz o `antes-de-gerar.md`. Em repositório com várias aplicações, passe a pasta da que vai mudar:
+
+   ```
+   python ${CLAUDE_PLUGIN_ROOT}/scripts/conventions.py .
+   ```
 
 ---
 
