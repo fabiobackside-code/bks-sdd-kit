@@ -7,14 +7,14 @@ skills, mas o perfil e a experiência dos projetos, que vivem no vault, não ent
 
 - só a skill de Go lia as premissas;
 - nenhuma skill lia a `wiki/experiencia/`;
-- o hook de sessão estourava 10 KB e ia para arquivo, deixando o perfil fora do contexto.
+- o hook de sessão passava de 10 mil bytes e ia para arquivo, deixando o perfil fora do contexto.
 
 ## O que entra
 
 - `bks-standards/references/antes-de-gerar.md`: a ordem de leitura (premissas, perfil, página de
   experiência do assunto, `brain/engineering/`), o papel de cada um e a linha `Lido:` no cabeçalho.
 - As três skills de stack leem esse arquivo antes do primeiro arquivo gerado.
-- `session_memory` com orçamento: perfil primeiro, até 6.000 caracteres; STATUS com o resto de
+- `session_memory` com orçamento: perfil primeiro, até 6.000 caracteres; o `STATUS.md` com o resto de
   8.000; acento como texto; corte apontando o arquivo. Ganha teste.
 - `CLAUDE.md` corrigido: de onde o plugin é lido depende da instalação.
 

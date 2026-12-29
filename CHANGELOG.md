@@ -20,7 +20,7 @@ Mudanças relevantes do `bks-sdd-kit`, da mais recente para a mais antiga. Forma
 - `CLAUDE.md`: de onde o plugin é lido depende da instalação.
 
 ### Corrigido
-- `session_memory`: a saída passava de 10 KB e ia para arquivo, deixando o perfil fora do contexto.
+- `session_memory`: a saída passava de 10 mil bytes e ia para arquivo, deixando o perfil fora do contexto.
   Agora cabe, com o perfil inteiro em primeiro lugar, acento como texto e o corte apontando o
   arquivo.
 

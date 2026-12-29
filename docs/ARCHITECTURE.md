@@ -566,10 +566,10 @@ O perfil calibra nome, vocabulário e nível de abstração; a arquitetura conti
 o perfil ou a experiência contradiz a skill, a divergência vai para o usuário com a fonte, antes do
 código. O vault segue opcional: ausente, a geração diz em uma linha o que não leu e segue.
 
-O hook `session_memory` cortava STATUS e perfil em 4.000 caracteres cada e escapava o acento, e a
-saída passava de 10 KB. Acima disso, o Claude Code grava a saída em arquivo e só uma prévia entra
+O hook `session_memory` cortava o `STATUS.md` e o perfil em 4.000 caracteres cada e escapava o acento, e a
+saída passava de 10 mil bytes. Acima disso, o Claude Code grava a saída em arquivo e só uma prévia entra
 no contexto, então o perfil ficava quase todo de fora. Agora o perfil tem prioridade, até 6.000
-caracteres, o STATUS fica com o resto de um total de 8.000, o acento sai como texto e o corte
+caracteres, o `STATUS.md` fica com o resto de um total de 8.000, o acento sai como texto e o corte
 aponta o arquivo inteiro. O hook ganhou o teste que faltava.
 
 ## Consumidores
