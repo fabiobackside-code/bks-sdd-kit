@@ -130,6 +130,18 @@ def test_modern():
         only = conventions.extract(os.path.join(base, 'src', 'Pedidos.Adapters'))
         check('apontado para uma aplicação, ainda lê a configuração das pastas acima',
               list(only['dotnet']) == ['net10.0'] and list(only['pacotes'].get('Dapper', {})) == ['2.1.35'], only)
+        check('apontado para uma aplicação, acha a solution da pasta acima',
+              only['solution'] == {'.slnx': ['../../Pedidos.slnx']}, only['solution'])
+        with open(os.path.join(base, 'src', 'Perto.sln'), 'w', encoding='utf-8'):
+            pass
+        near = conventions.extract(os.path.join(base, 'src', 'Pedidos.Adapters'))
+        check('entre duas solutions acima, fica a mais próxima',
+              near['solution'] == {'.sln': ['../Perto.sln']}, near['solution'])
+        os.remove(os.path.join(base, 'src', 'Perto.sln'))
+        os.mkdir(os.path.join(base, 'src', '.git'))
+        stop = conventions.extract(os.path.join(base, 'src', 'Pedidos.Adapters'))
+        check('a busca da solution não sai do repositório', stop['solution'] == {}, stop['solution'])
+        os.rmdir(os.path.join(base, 'src', '.git'))
         r = run(base)
         check('sai 0, com acento e sem divergência', r.returncode == 0 and 'convenções' in r.stdout
               and 'DIVERGE' not in r.stdout, r.stdout + r.stderr)

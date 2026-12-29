@@ -10,7 +10,8 @@ Mudanças relevantes do `bks-sdd-kit`, da mais recente para a mais antiga. Forma
 - `scripts/conventions.py`, só biblioteca padrão, com `tests/test_conventions.py`: mostra as
   convenções que um projeto .NET já pratica — formato da solution, versão do .NET, namespace,
   pastas, teste e pacotes —, com a contagem e um arquivo de origem. Item com mais de um padrão sai
-  como `DIVERGE`. Só lê e não grava nada.
+  como `DIVERGE`. Apontado para uma subpasta, acha a solution e os `Directory.*.props` das pastas
+  acima, até a raiz do repositório. Só lê e não grava nada.
 
 ### Alterado
 - `bks-dotnet-solutions` roda o `conventions.py` antes de gerar em projeto que já tem código, e o

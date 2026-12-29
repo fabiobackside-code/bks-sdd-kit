@@ -595,6 +595,10 @@ contagem e um arquivo de exemplo, porque a maioria pode ser o legado que se quer
 projeto dentro de um projeto de teste é massa de teste e fica fora da conta, e o script diz quantos
 foram.
 
+Rodado numa subpasta, ele procura a solution e os `Directory.*.props` nas pastas acima, até a raiz do
+repositório. Numa geração real a skill o rodou em `app/src`, com a solution em `app/`, e a resposta
+"nada encontrado" abria caminho para uma segunda solution.
+
 A saída vai só para a tela. Um arquivo gravado envelheceria sem ninguém notar, e rodar de novo
 custa menos de dois segundos nos projetos medidos. O script lê o XML e não avalia o MSBuild: valor
 condicional ou montado com variável aparece como está escrito. Só .NET entra por enquanto; Go e

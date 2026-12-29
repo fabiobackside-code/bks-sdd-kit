@@ -21,6 +21,7 @@ for _stream in (sys.stdout, sys.stderr):
 SKIP_DIRS = {'bin', 'obj', 'node_modules', 'TestResults', 'packages', 'dist', 'vendor'}
 GENERATED = ('.g.cs', '.g.i.cs', '.designer.cs')
 NAMESPACE = re.compile(r'^[ \t]*namespace[ \t]+([\w.]+)[ \t]*(;?)', re.M)
+SOLUTION_SUFFIXES = ('.sln', '.slnx')
 FOLDER_DEPTH = 2
 MAX_SHOWN = 12
 PROJECT_AND_FOLDER, ONLY_FOLDER, ONLY_PROJECT, OTHER = 'projeto + pasta', 'só a pasta', 'só o projeto', 'outro'
@@ -64,17 +65,21 @@ class Project:
                 self._xml[path] = ET.Element('Project')
         return self._xml[path]
 
-    def above(self, path, name):
-        """Arquivos com esse nome da pasta de path até a raiz do repositório, o mais próximo primeiro."""
-        folder = os.path.dirname(path)
+    def folders_up(self, folder):
+        """A pasta e as de cima, até a raiz do repositório."""
         while True:
-            found = os.path.join(folder, name)
-            if os.path.isfile(found):
-                yield found
+            yield folder
             parent = os.path.dirname(folder)
             if parent == folder or os.path.exists(os.path.join(folder, '.git')):
                 return
             folder = parent
+
+    def above(self, path, name):
+        """Arquivos com esse nome da pasta de path até a raiz do repositório, o mais próximo primeiro."""
+        for folder in self.folders_up(os.path.dirname(path)):
+            found = os.path.join(folder, name)
+            if os.path.isfile(found):
+                yield found
 
 
 def elements(root, tag):
@@ -105,9 +110,25 @@ def prop(project, csproj, *names):
     return None, csproj
 
 
+def solution_files(project):
+    """As solutions da pasta lida; sem nenhuma, as da pasta acima mais próxima que tenha."""
+    inside = project.ending(*SOLUTION_SUFFIXES)
+    if inside:
+        return inside
+    for folder in project.folders_up(project.root):
+        try:
+            names = sorted(os.listdir(folder))
+        except OSError:
+            continue
+        found = [os.path.join(folder, n) for n in names if n.lower().endswith(SOLUTION_SUFFIXES)]
+        if found:
+            return found
+    return []
+
+
 def solutions(project):
     found = {}
-    for path in project.ending('.sln', '.slnx'):
+    for path in solution_files(project):
         add(found, os.path.splitext(path)[1].lower(), project.rel(path))
     return found
 
