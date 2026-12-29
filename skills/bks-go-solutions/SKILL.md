@@ -159,6 +159,10 @@ reaproveitável (seção 6).
 
 ## 5. ANTES DE GERAR
 
+Leia `antes-de-gerar.md`, na skill `bks-standards`: as premissas do método, o perfil de quem vai
+manter o código e a experiência dos projetos, quando o vault existir. A declaração abaixo traz a
+linha `Lido:`.
+
 Leia `go-standards.md`, na skill `bks-standards`. A **seção 1 é a tabela de tradução**: o que cada
 construção .NET vira em Go, e o que não se traduz de jeito nenhum. Consulte-a sempre que a
 premissa BKS estiver escrita em termos de C# — é o que evita gerar `Result[T]`, AutoMapper ou

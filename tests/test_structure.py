@@ -630,13 +630,35 @@ def test_architecture_tests():
         check('%s cita tests/test_arch_sensors.py' % doc, 'test_arch_sensors.py' in read(doc))
 
 
+def test_author_context():
+    print('\nleitura do autor antes de gerar')
+    ref_path = os.path.join(ROOT, 'skills', 'bks-standards', 'references', 'antes-de-gerar.md')
+    check('bks-standards tem references/antes-de-gerar.md', os.path.isfile(ref_path))
+    ref = read('skills', 'bks-standards', 'references', 'antes-de-gerar.md') if os.path.isfile(ref_path) else ''
+    for needle in ('bks-premises.md', '${BKS_VAULT}/workbench/profile.md', '${BKS_KNOWLEDGE}/wiki/experiencia/',
+                   'não bloqueia'):
+        check('antes-de-gerar.md cita %s' % needle, needle in ref)
+    check('a bks-standards lista antes-de-gerar.md',
+          'references/antes-de-gerar.md' in read('skills', 'bks-standards', 'SKILL.md'))
+    for stack in ('dotnet', 'go', 'typescript'):
+        text = read('skills', 'bks-%s-solutions' % stack, 'SKILL.md')
+        check('bks-%s-solutions lê antes-de-gerar.md antes de gerar' % stack,
+              'antes-de-gerar.md' in text and 'bks-standards' in text)
+    premises = read('skills', 'bks-standards', 'references', 'bks-premises.md')
+    check('as premissas apontam a wiki por ${BKS_KNOWLEDGE}, sem caminho relativo',
+          '${BKS_KNOWLEDGE}/wiki/' in premises and '../../knowledge' not in premises)
+    check('o hook de sessão tem teste', os.path.isfile(os.path.join(ROOT, 'hooks', 'tests', 'test_session_memory.py'))
+          and 'test_session_memory.py' in read('hooks', 'tests', 'run.sh'))
+
+
 def main():
     print('suite estrutural do bks-sdd-kit')
     for fn in (test_manifests, test_skills, test_commands, test_pointers,
                test_agents,
                test_hooks, test_invariants, test_profiles, test_renderers,
                test_evals, test_public_hygiene, test_severity_marks,
-               test_canonize_reads_all_input, test_tests_cover_delivered_code, test_architecture_tests):
+               test_canonize_reads_all_input, test_tests_cover_delivered_code, test_architecture_tests,
+               test_author_context):
         fn()
 
     print('\n%d verificacoes, %d falhas' % (checks, len(failures)))

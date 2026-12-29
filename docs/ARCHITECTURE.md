@@ -553,6 +553,25 @@ do CI do projeto, então pega a edição feita fora da sessão. A prova do próp
 da stack no limpo e em cada violação plantada. O arquivo é o do harness `bkhar` (3.6.0), com o
 código de regra trocado pelo nome.
 
+### O código é gerado para quem vai mantê-lo, e a geração diz o que leu
+
+O kit tem as premissas do método, e o vault tem quem mantém o código: o perfil e a experiência dos
+projetos (`wiki/experiencia/`). Até a 1.7.1, só a skill de Go lia as premissas, e nenhuma skill de
+geração lia o perfil ou a experiência. O `bks-standards/references/antes-de-gerar.md` junta a
+leitura: premissas, perfil, a página de experiência do assunto e o `brain/engineering/` do
+projeto, nesta ordem. As três skills de stack o leem antes do primeiro arquivo e declaram a linha
+`Lido:` no cabeçalho da geração, para a pessoa conferir de onde veio cada escolha.
+
+O perfil calibra nome, vocabulário e nível de abstração; a arquitetura continua vindo da skill. Se
+o perfil ou a experiência contradiz a skill, a divergência vai para o usuário com a fonte, antes do
+código. O vault segue opcional: ausente, a geração diz em uma linha o que não leu e segue.
+
+O hook `session_memory` cortava STATUS e perfil em 4.000 caracteres cada e escapava o acento, e a
+saída passava de 10 KB. Acima disso, o Claude Code grava a saída em arquivo e só uma prévia entra
+no contexto, então o perfil ficava quase todo de fora. Agora o perfil tem prioridade, até 6.000
+caracteres, o STATUS fica com o resto de um total de 8.000, o acento sai como texto e o corte
+aponta o arquivo inteiro. O hook ganhou o teste que faltava.
+
 ## Consumidores
 
 O kit foi extraido de um vault em uso. Os projetos que o consomem continuam sendo a fonte de

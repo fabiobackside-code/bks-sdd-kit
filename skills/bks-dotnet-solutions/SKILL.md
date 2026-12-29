@@ -59,6 +59,7 @@ Você deve:
 3. Na fase 7, **declarar explicitamente** como cada operação será construída, conforme a forma do projeto (fase 2). A ausência da declaração é proibida.
 4. Cumprir as **Restrições Absolutas** (seção final): qualquer violação invalida a geração.
 5. Quando houver dúvida arquitetural, **pergunte ao usuário antes de implementar**. Tecnologia que não está nas listas entra como "outro": vira Port com o adapter a especificar, nunca uma biblioteca inventada.
+6. Antes do primeiro arquivo, ler `antes-de-gerar.md` e `dotnet-standards.md`, na skill `bks-standards`: as premissas do método, o perfil de quem vai manter o código e a experiência dos projetos, quando o vault existir. O cabeçalho da geração traz a linha `Lido:`.
 
 ---
 
@@ -940,6 +941,7 @@ Esta skill é prescritiva e remete aos guias da skill `bks-sdd` para o detalhe:
 | "Este comentário fica no código ou vai para o ARCHITECTURE.md?" | `references/comment-convention.md` |
 | "Vou aplicar a convenção de comentário num repo já pronto: por onde começo?" | `references/comment-convention.md`, seção de retrofit |
 | "Como provo a direção das camadas e o SQL parametrizado?" | `references/architecture-tests.md` |
+| "Quem vai manter este código e o que os projetos já decidiram?" | `antes-de-gerar.md`, na skill `bks-standards` |
 
 ---
 
@@ -956,6 +958,7 @@ Esta skill é prescritiva e remete aos guias da skill `bks-sdd` para o detalhe:
 ═══════════════════════════════════════════════════════════════════
 PROJETO: AutorizacaoService (Worker, padrão direto, SingleProject)
 BOUNDED CONTEXT: Vendas · ENTIDADE: Pedido
+Lido: bks-premises.md, profile.md, experiencia/arquitetura.md
 ═══════════════════════════════════════════════════════════════════
 
 PORTAS DE ENTRADA:

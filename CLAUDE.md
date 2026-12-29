@@ -18,11 +18,13 @@ Tudo que uma sessão precisa está neste repositório. Nenhum comando lê o vaul
 O perfil do usuário vive no vault (`workbench/profile.md`) e é carregado pelo ambiente, não por
 este arquivo.
 
-## Este repositório é a origem, não o que executa
+## De onde o plugin é lido
 
-As skills rodam da cópia em `~/.claude/plugins/cache/bks-sdd-kit/bks/<versão>/`;
-`${CLAUDE_PLUGIN_ROOT}` aponta para lá. Editar aqui não muda o comportamento da sessão até o
-plugin ser reinstalado ou atualizado.
+Depende de como foi instalado. Pelo marketplace de diretório que aponta para este repositório, o
+plugin é lido daqui: trocar de branch ou deixar arquivo editado muda o plugin de todas as sessões da
+máquina, e a mudança vale na sessão seguinte. Pelo GitHub, ele roda da cópia em
+`~/.claude/plugins/cache/bks-sdd-kit/bks/<versão>/` e só muda ao atualizar o plugin. O
+`claude plugin list` diz qual é, na linha `Read from:`.
 
 ## Onde cada coisa está
 

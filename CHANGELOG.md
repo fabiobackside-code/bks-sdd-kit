@@ -4,6 +4,26 @@ Mudanças relevantes do `bks-sdd-kit`, da mais recente para a mais antiga. Forma
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.8.0] — 2026-12-29
+
+### Adicionado
+- `bks-standards/references/antes-de-gerar.md`: o que ler antes de gerar — premissas, perfil de
+  quem mantém o código, experiência dos projetos no vault e `brain/engineering/` — e a linha
+  `Lido:` no cabeçalho da geração. Vault ausente não bloqueia.
+- `hooks/tests/test_session_memory.py`: o hook de sessão tinha ficado sem teste.
+
+### Alterado
+- `bks-dotnet-solutions`, `bks-go-solutions` e `bks-typescript-solutions` leem o
+  `antes-de-gerar.md`; a .NET também passa a ler o `dotnet-standards.md`.
+- `bks-premises.md`: a wiki por `${BKS_KNOWLEDGE}`, sem caminho relativo, e os nomes atuais das
+  skills.
+- `CLAUDE.md`: de onde o plugin é lido depende da instalação.
+
+### Corrigido
+- `session_memory`: a saída passava de 10 KB e ia para arquivo, deixando o perfil fora do contexto.
+  Agora cabe, com o perfil inteiro em primeiro lugar, acento como texto e o corte apontando o
+  arquivo.
+
 ## [1.7.1] — 2026-12-22
 
 ### Corrigido
