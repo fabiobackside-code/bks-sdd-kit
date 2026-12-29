@@ -1,15 +1,34 @@
 {
-  "_comment": "Precos em USD por 1.000.000 de tokens. Atualize quando a tabela oficial mudar. cache_write_5m = write de cache efemero 5min; cache_write_1h = write de cache 1h; cache_read = leitura de cache.",
-  "_updated": "2026-08-28",
+  "_comment": "Preços em USD por 1.000.000 de tokens, API direta da Anthropic, modo padrão. cache_write_5m e cache_write_1h = escrita de cache de 5 minutos e de 1 hora; cache_read = leitura. long_prompt = modelo que cobra outra faixa quando o prompt da chamada, com o cache, passa do limite.",
+  "_source": "https://platform.claude.com/docs/en/about-claude/pricing",
+  "_updated": "2026-12-29",
   "models": {
-    "claude-opus-5":            { "input": 5.00,  "output": 25.00, "cache_write_5m": 6.25,  "cache_write_1h": 10.00, "cache_read": 0.50 },
-    "claude-sonnet-5":          { "input": 3.00,  "output": 15.00, "cache_write_5m": 3.75,  "cache_write_1h": 6.00,  "cache_read": 0.30 },
-    "claude-fable-5":           { "input": 1.00,  "output": 5.00,  "cache_write_5m": 1.25,  "cache_write_1h": 2.00,  "cache_read": 0.10 },
-    "claude-haiku-4-5-20251001":{ "input": 1.00,  "output": 5.00,  "cache_write_5m": 1.25,  "cache_write_1h": 2.00,  "cache_read": 0.10 }
+    "claude-fable-5-2":         { "input": 8.00, "output": 40.00, "cache_write_5m": 10.00, "cache_write_1h": 16.00, "cache_read": 0.20 },
+    "claude-mythos-5-2":        { "input": 8.00, "output": 40.00, "cache_write_5m": 10.00, "cache_write_1h": 16.00, "cache_read": 0.20 },
+    "claude-fable-5-1":         { "input": 10.00, "output": 50.00, "cache_write_5m": 12.50, "cache_write_1h": 20.00, "cache_read": 0.25 },
+    "claude-mythos-5-1":        { "input": 10.00, "output": 50.00, "cache_write_5m": 12.50, "cache_write_1h": 20.00, "cache_read": 0.25 },
+    "claude-fable-5":           { "input": 10.00, "output": 50.00, "cache_write_5m": 12.50, "cache_write_1h": 20.00, "cache_read": 1.00 },
+    "claude-mythos-5":          { "input": 10.00, "output": 50.00, "cache_write_5m": 12.50, "cache_write_1h": 20.00, "cache_read": 1.00 },
+    "claude-opus-5-6":          { "input": 4.00, "output": 20.00, "cache_write_5m": 5.00, "cache_write_1h": 8.00, "cache_read": 0.20 },
+    "claude-opus-5-5":          { "input": 4.00, "output": 20.00, "cache_write_5m": 5.00, "cache_write_1h": 8.00, "cache_read": 0.20 },
+    "claude-opus-5":            { "input": 5.00, "output": 25.00, "cache_write_5m": 6.25, "cache_write_1h": 10.00, "cache_read": 0.50 },
+    "claude-opus-4-8":          { "input": 5.00, "output": 25.00, "cache_write_5m": 6.25, "cache_write_1h": 10.00, "cache_read": 0.50 },
+    "claude-opus-4-7":          { "input": 5.00, "output": 25.00, "cache_write_5m": 6.25, "cache_write_1h": 10.00, "cache_read": 0.50 },
+    "claude-opus-4-6":          { "input": 5.00, "output": 25.00, "cache_write_5m": 6.25, "cache_write_1h": 10.00, "cache_read": 0.50 },
+    "claude-opus-4-5":          { "input": 5.00, "output": 25.00, "cache_write_5m": 6.25, "cache_write_1h": 10.00, "cache_read": 0.50 },
+    "claude-sonnet-5-6":        { "input": 2.00, "output": 10.00, "cache_write_5m": 2.50, "cache_write_1h": 4.00, "cache_read": 0.10 },
+    "claude-sonnet-5-5":        { "input": 2.00, "output": 10.00, "cache_write_5m": 2.50, "cache_write_1h": 4.00, "cache_read": 0.10 },
+    "claude-sonnet-5":          { "input": 2.00, "output": 10.00, "cache_write_5m": 2.50, "cache_write_1h": 4.00, "cache_read": 0.20 },
+    "claude-sonnet-4-6":        { "input": 3.00, "output": 15.00, "cache_write_5m": 3.75, "cache_write_1h": 6.00, "cache_read": 0.30 },
+    "claude-sonnet-4-5":        { "input": 3.00, "output": 15.00, "cache_write_5m": 3.75, "cache_write_1h": 6.00, "cache_read": 0.30 },
+    "claude-haiku-5-5":         { "input": 0.10, "output": 0.50, "cache_write_5m": 0.125, "cache_write_1h": 0.20, "cache_read": 0.01 },
+    "claude-haiku-5-5 (>100K)": { "input": 0.50, "output": 2.50, "cache_write_5m": 0.625, "cache_write_1h": 1.00, "cache_read": 0.05 },
+    "claude-haiku-4-5":         { "input": 1.00, "output": 5.00, "cache_write_5m": 1.25, "cache_write_1h": 2.00, "cache_read": 0.10 }
+  },
+  "long_prompt": {
+    "claude-haiku-5-5": { "above": 100000, "priced_as": "claude-haiku-5-5 (>100K)" }
   },
   "aliases": {
-    "claude-opus-4-5": "claude-opus-5",
-    "claude-sonnet-4-5": "claude-sonnet-5",
-    "claude-haiku-4-5": "claude-haiku-4-5-20251001"
+    "claude-haiku-4-5-20251001": "claude-haiku-4-5"
   }
 }

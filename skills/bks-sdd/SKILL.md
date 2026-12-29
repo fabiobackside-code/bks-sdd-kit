@@ -2043,6 +2043,6 @@ quebra `by_phase`. Não existe agregador global — a comparação e explicita e
 ### Manutenção da tabela de preços
 
 Quando os preços oficiais mudarem, editar `${CLAUDE_PLUGIN_ROOT}/scripts/pricing.json`
-(valores em USD por 1.000.000 de tokens) e atualizar o campo `_updated`. Modelos ausentes
-da tabela aparecem no relatorio marcados com `(!)` e contam custo zero — sinal de que a
-tabela precisa de uma entrada nova.
+(valores em USD por 1.000.000 de tokens, da página em `_source`) e atualizar o campo `_updated`.
+Cada versão de modelo tem entrada própria. Modelo ausente da tabela conta custo zero, e o relatório
+traz o aviso `(!) custo incompleto`: reproduza o aviso junto com o valor.

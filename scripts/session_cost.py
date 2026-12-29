@@ -54,11 +54,22 @@ def resolve_model(pricing, model):
     alias = pricing.get("aliases", {}).get(model)
     if alias and alias in models:
         return alias
-    # tenta prefixo (ex.: claude-opus-5-20260101 -> claude-opus-5)
-    for known in models:
-        if model.startswith(known):
-            return known
-    return None
+    # só a data sai do nome: versão nova não herda o preço da antiga
+    undated = re.sub(r"-\d{8}$", "", model)
+    return undated if undated in models else None
+
+
+def billed_as(pricing, model, usage):
+    """Nome sob o qual a chamada é cobrada: o modelo, a faixa de prompt longo ou o modo rápido."""
+    if usage.get("speed") == "fast":
+        return model + " (fast)"
+    tier = pricing.get("long_prompt", {}).get(model)
+    if tier:
+        prompt = sum(usage.get(k) or 0 for k in ("input_tokens", "cache_read_input_tokens",
+                                                 "cache_creation_input_tokens"))
+        if prompt > tier["above"]:
+            return tier["priced_as"]
+    return model
 
 
 def cost_of(pricing, model, usage):
@@ -146,7 +157,7 @@ def empty_usage():
     }
 
 
-def parse_transcript(path):
+def parse_transcript(path, pricing):
     """Agrega uso por modelo. Deduplica por message.id (retries repetem a linha).
 
     Retorna (por_modelo, meta) onde meta tem first_ts/last_ts/session_id.
@@ -186,7 +197,7 @@ def parse_transcript(path):
                 if last_ts is None or ts > last_ts:
                     last_ts = ts
 
-            model = msg.get("model") or "desconhecido"
+            model = billed_as(pricing, msg.get("model") or "desconhecido", usage)
             acc = by_model.setdefault(model, empty_usage())
 
             cw = usage.get("cache_creation") or {}
@@ -283,6 +294,8 @@ def summarize(by_model, pricing):
     total_cost = 0.0
 
     for model, u in sorted(by_model.items()):
+        if not any(v for k, v in u.items() if k != "messages"):
+            continue
         c, resolved = cost_of(pricing, model, u)
         if resolved is None:
             unknown.append(model)
@@ -328,6 +341,11 @@ DISCLAIMER = ("_Custo estimado a partir dos tokens do transcript e da tabela de 
               % PRICING_PATH.name)
 
 
+def unpriced_warning(models):
+    return ("**(!) custo incompleto:** modelo sem preço em `pricing.json`, contado como 0: "
+            + ", ".join(models) + ". Atualize `%s`." % PRICING_PATH)
+
+
 def render_session(summary, meta, title="Consumo desta sessao"):
     out = []
     t = summary["total"]
@@ -361,9 +379,7 @@ def render_session(summary, meta, title="Consumo desta sessao"):
     out.append("Mensagens do assistente contabilizadas: " + str(t["messages"]))
     if summary["unknown_models"]:
         out.append("")
-        out.append("(!) Modelo sem preco em `pricing.json` (custo contado como 0): "
-                   + ", ".join(summary["unknown_models"])
-                   + ". Atualize `%s`." % PRICING_PATH)
+        out.append(unpriced_warning(summary["unknown_models"]))
     agentes = summary.get("agentes") or {}
     if agentes:
         out.append("")
@@ -396,7 +412,7 @@ def _load_session(args):
     files = find_transcripts(args.project, args.session_id)
     if not files:
         return None, None, None
-    by_model, meta = parse_transcript(files[0])
+    by_model, meta = parse_transcript(files[0], pricing)
     summary = summarize(by_model, pricing)
     summary["agentes"] = parse_subagents(files[0])
     return summary, meta, pricing
@@ -565,6 +581,11 @@ def cmd_report(args):
     out.append("**TOTAL GERAL: " + fmt_int(grand["billable_tokens"])
                + " tokens — " + fmt_usd(grand_cost) + "**")
     out.append("")
+    unpriced = sorted(m for m, u in by_model.items() if not u["cost_usd"]
+                      and any(u[k] for k in u if k not in ("messages", "cost_usd")))
+    if unpriced:
+        out.append(unpriced_warning(unpriced))
+        out.append("")
     out.append(DISCLAIMER)
     print("\n".join(out))
     return 0

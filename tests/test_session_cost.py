@@ -60,6 +60,19 @@ class Machine:
         when = os.path.getmtime(path) - age
         os.utime(path, (when, when))
 
+    def usage(self, name, *calls):
+        """Projeto com uma sessão; cada chamada é (modelo, uso)."""
+        folder = self.folder(name)
+        self.transcript(folder, name)
+        target = os.path.join(self.config, 'projects', re.sub(r'[^A-Za-z0-9]', '-', folder), name + '.jsonl')
+        with io.open(target, 'w', encoding='utf-8') as fh:
+            for i, (model, usage) in enumerate(calls):
+                fh.write(json.dumps({'message': {'id': 'm%d' % i, 'model': model, 'usage': usage}}) + '\n')
+        return folder
+
+    def summary(self, folder):
+        return json.loads(self.run(folder, 'session', '--json').stdout)['summary']
+
     def run(self, cwd, *args, **extra):
         env = {k: v for k, v in os.environ.items() if k not in ('CLAUDE_CONFIG_DIR', 'CLAUDE_CODE_SESSION_ID')}
         env.update({'HOME': self.home, 'USERPROFILE': self.home, 'CLAUDE_CONFIG_DIR': self.config})
@@ -134,11 +147,41 @@ def test_ledger(m):
           and not os.path.exists(os.path.join(app, 'novo.jsonl')), empty.stderr)
 
 
+def test_prices(m):
+    print('\npreço por modelo')
+    million = {'input_tokens': 1000000, 'output_tokens': 1000000, 'cache_read_input_tokens': 1000000,
+               'cache_creation': {'ephemeral_5m_input_tokens': 1000000, 'ephemeral_1h_input_tokens': 1000000}}
+    for model, usd in (('claude-opus-5-6', 37.2), ('claude-opus-5', 46.75), ('claude-sonnet-5-6', 18.6),
+                       ('claude-fable-5-2', 74.2)):
+        got = m.summary(m.usage('preco-' + model, (model, million)))
+        check('%s pelo preço próprio' % model, abs(got['total_cost_usd'] - usd) < 1e-6, got['total_cost_usd'])
+    dated = m.summary(m.usage('datado', ('claude-haiku-4-5-20251001', {'input_tokens': 1000000})))
+    check('id com data usa o preço do modelo', dated['total_cost_usd'] == 1.0, dated['total_cost_usd'])
+
+    short, long = {'input_tokens': 100000}, {'input_tokens': 1, 'cache_read_input_tokens': 100000}
+    haiku = m.summary(m.usage('haiku', ('claude-haiku-5-5', short), ('claude-haiku-5-5', long)))
+    check('Haiku 5.5 cobra pela faixa de cada chamada, cache incluído',
+          abs(haiku['total_cost_usd'] - (0.01 + 0.0050005)) < 1e-6 and len(haiku['models']) == 2, haiku)
+
+    print('\nmodelo sem preço')
+    folder = m.usage('novo', ('claude-opus-5-9', {'input_tokens': 1000}), ('<synthetic>', {'input_tokens': 0}),
+                     ('claude-opus-5-5', {'input_tokens': 1000, 'speed': 'fast'}))
+    data = m.summary(folder)
+    check('versão nova não herda o preço da antiga, e o modo rápido não sai pelo preço normal',
+          data['unknown_models'] == ['claude-opus-5-5 (fast)', 'claude-opus-5-9'], data['unknown_models'])
+    check('mensagem sem consumo não vira modelo', '<synthetic>' not in [x['model'] for x in data['models']])
+    ledger = os.path.join(folder, 'ledger.jsonl')
+    screens = [m.run(folder, 'session').stdout, m.run(folder, 'append', '--ledger', ledger).stdout,
+               m.run(folder, 'report', '--ledger', ledger).stdout]
+    check('session, append e report avisam que o custo está incompleto',
+          all('custo incompleto' in s and 'claude-opus-5-9' in s for s in screens), screens)
+
+
 def main():
     print('testes do session_cost.py')
     m = Machine()
     try:
-        for fn in (test_location, test_right_session, test_subfolder, test_ledger):
+        for fn in (test_location, test_right_session, test_subfolder, test_ledger, test_prices):
             fn(m)
     finally:
         shutil.rmtree(m.base, ignore_errors=True)

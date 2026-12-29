@@ -108,7 +108,8 @@ def test_estimate(repo):
     est = app_map.estimate(repo, ['pedidos'])
     check('estima só a aplicação pedida', [r['app'] for r in est['aplicacoes']] == ['pedidos'])
     check('modelo padrão tem preço no pricing.json', est['preco_conhecido'] and est['total']['usd'] is not None)
-    check('alias resolve o preço', app_map.load_price('claude-opus-4-5') == app_map.load_price('claude-opus-5'))
+    check('alias resolve o preço', app_map.load_price('claude-haiku-4-5-20251001')
+          == app_map.load_price('claude-haiku-4-5') is not None)
     check('modelo desconhecido não inventa preço',
           app_map.estimate(repo, ['pedidos'], 'modelo-x')['total']['usd'] is None)
 

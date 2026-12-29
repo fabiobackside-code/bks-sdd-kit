@@ -26,6 +26,12 @@ Mudanças relevantes do `bks-sdd-kit`, da mais recente para a mais antiga. Forma
 - `session_cost.py`: podia medir a sessão errada. Agora mede a sessão em curso, e não a mais
   recente do projeto; `--session-id` inexistente dá erro; subpasta usa a pasta-mãe mais próxima.
   Ganhou o `tests/test_session_cost.py`.
+- `pricing.json`: preços da página oficial em 2026-12-29, com uma entrada por versão. Antes, o
+  Opus 5.6 e o 5.5 saíam pelo preço do Opus 5, mais caro, e sem aviso.
+- `session_cost.py`: versão de modelo fora da tabela e modo rápido contam zero, com o aviso
+  `custo incompleto` em `session`, `append` e `report`. O Haiku 5.5 é cobrado pela faixa de cada
+  chamada, que muda acima de 100 mil tokens de prompt.
+- `app_map.py`: a estimativa do parecer usa o `claude-opus-5-6` como modelo padrão.
 
 ## [1.8.0] — 2026-12-29
 

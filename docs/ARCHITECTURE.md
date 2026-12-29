@@ -286,6 +286,11 @@ transcript mais recente do projeto, que com duas sessões abertas podia ser o da
 motivo, um `--session-id` que não existe dá erro: um custo atribuído à sessão errada entra no
 ledger sem ninguém notar, e a medição pulada aparece.
 
+O preço segue a mesma regra. O script aproximava pelo começo do nome, e o Opus 5.6 saía pelo preço
+do Opus 5. Agora cada versão tem a sua entrada no `pricing.json`; a que falta conta zero, e o
+relatório avisa que o custo está incompleto. O preço é aplicado quando a sessão é gravada, então o
+ledger antigo guarda os valores da tabela da época.
+
 ### Como comparar um tier contra outro
 
 O `planner` subiu para Opus em 2026-09-15, para medicao. A pergunta que isso abre — Opus paga o
