@@ -25,6 +25,7 @@ Abra a que a tarefa exige, não todas.
 | Referencia | Quando abrir |
 |---|---|
 | `references/bks-premises.md` | antes de gerar código novo — e a fonte de verdade do método |
+| `references/antes-de-gerar.md` | antes de gerar código novo: perfil de quem mantém, experiência dos projetos e o que declarar |
 | `references/dotnet-standards.md` | projeto .NET: camadas, dependências, composition root |
 | `references/go-standards.md` | projeto Go: onde a linguagem contradiz o padrão-base |
 | `references/go-review-checklist.md` | ao revisar código Go — erro, concorrência, interface |

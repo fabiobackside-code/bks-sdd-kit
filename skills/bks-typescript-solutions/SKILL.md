@@ -180,10 +180,15 @@ FASE 4 — Confirmação
     Exibir tabela completa → aguardar "confirmar" ou correção
 
 FASE 5 — Geração
+    Ler antes-de-gerar.md da skill bks-standards e declarar a linha Lido:
     Para cada operação: classificar (Seção 6) e declarar código, executor e etapas
     Invocar Prompt Especializado → gerar solução completa
     Gerar tests/architecture.test.ts de references/architecture-tests.md e rodar o npm test
 ```
+
+O `antes-de-gerar.md`, na skill `bks-standards`, diz o que ler sobre quem vai manter o código: as
+premissas do método, o perfil e a experiência dos projetos, quando o vault existir. Vault ausente
+não bloqueia.
 
 O teste de arquitetura sai junto com o código, nunca depois, e sem pacote novo: usa o `typescript`
 que o projeto já tem e roda no `node --test`. Pedido de dependency-cruiser ou equivalente pelo nome

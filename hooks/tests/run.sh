@@ -6,3 +6,5 @@ echo
 python hooks/tests/test_dod_docs.py
 echo
 python hooks/tests/test_writing_guard.py
+echo
+python hooks/tests/test_session_memory.py

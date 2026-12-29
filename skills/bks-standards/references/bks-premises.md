@@ -6,17 +6,20 @@ de um projeto como parte da regra em si; exemplos de projeto real (quando
 ajudam a ilustrar) vêm só ao final de cada ponto, entre parênteses.
 Autoridade, nesta ordem:
 1. Skills BKS globais: `bks-dotnet-solutions`, `bks-go-solutions`, `bks-sdd`,
-   `bks-c4-diagrams`, `bks-typescript-backend` (prescritivas, conduzem entrevista
+   `bks-arch`, `bks-typescript-solutions` (prescritivas, conduzem entrevista
    antes de gerar).
 2. Exemplares reais de aplicação — cada projeto guarda os seus em
    `brain/methodology/` do próprio repositório (ex.: um motor de transações guarda ali as
    skills de domínio bancário aplicadas). Consulte o do projeto atual.
-3. Wiki de conhecimento em `../../knowledge/wiki/` (fundamentos e trade-offs,
+3. Wiki de conhecimento em `${BKS_KNOWLEDGE}/wiki/` (fundamentos e trade-offs,
    sempre agnóstica de projeto).
+
+O que ler sobre quem vai manter o código, perfil e experiência dos projetos, e como declarar o que
+foi lido está em `antes-de-gerar.md`.
 
 ## Princípio-mestre: pragmatismo token-aware
 Cada arquivo extra é token extra; cada indireção é ruído que compete com a
-lógica que importa (ver `wiki/architecture/arquitetura-custo-contexto-ia.md`).
+lógica que importa (ver `${BKS_KNOWLEDGE}/wiki/architecture/arquitetura-custo-contexto-ia.md`).
 **Gere a solução mais simples que resolve o problema.** Abstração é custo —
 só entra quando paga o próprio preço. Refatorar código simples com IA é mais
 barato que navegar abstração que tentou adivinhar o futuro (YAGNI).

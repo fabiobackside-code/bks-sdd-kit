@@ -113,7 +113,7 @@ refuse: the write goes through, and the findings return to the agent to be fixed
 | `comment_budget` | write to `.cs` | a comment block over 5 lines, and severity markers in comments |
 | `dod_docs` | write to `.cs` that declares a public type | the write, as long as `README.md` and `ARCHITECTURE.md` have not been touched in the same batch |
 | `writing_guard` | after a write to a living-documentation `.md` | nothing — returns to the agent any ADR outside the decision note, sentences over 40 words, undefined acronyms, crutch phrases and emoji in the written passage, and reminds the user to run `/bks:review` |
-| `session_memory` | session start | nothing — loads the project's `STATUS.md`, or the user profile at the vault root |
+| `session_memory` | session start | nothing — loads the project's `STATUS.md` and the user profile from the vault, within a budget that keeps it in context |
 
 The code guards ignore test files, files outside a git repository and anything that is not `.cs`.
 `writing_guard` ignores `STATUS.md`, `JOURNAL.md`, `CLAUDE.md`, ADRs, `CONTEXT*.md`,

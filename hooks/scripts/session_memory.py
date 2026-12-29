@@ -11,17 +11,19 @@ import json
 import os
 import sys
 
-MAX_CHARS = 4000
+TOTAL_CHARS = 8000
+PROFILE_CHARS = 6000
+STATUS_MIN_CHARS = 1500
 
 
-def read(path, limit=MAX_CHARS):
+def read(path, limit):
     try:
         with open(path, encoding='utf-8') as fh:
             text = fh.read().strip()
     except Exception:
         return ''
     if len(text) > limit:
-        text = text[:limit] + '\n\n[...truncado]'
+        text = text[:limit] + '\n\n[...truncado; o arquivo inteiro está em %s]' % path
     return text
 
 
@@ -44,34 +46,41 @@ def first_entry(path):
 
 
 def emit(context):
-    json.dump({
+    payload = json.dumps({
         'hookSpecificOutput': {
             'hookEventName': 'SessionStart',
             'additionalContext': context,
         }
-    }, sys.stdout)
+    }, ensure_ascii=False)
+    sys.stdout.buffer.write(payload.encode('utf-8'))
 
 
 def main():
     cwd = os.getcwd()
     parts = []
 
-    status = os.path.join(cwd, 'STATUS.md')
-    if os.path.isfile(status):
-        body = read(status)
-        if body:
-            parts.append('## STATUS.md deste projeto\n\n' + body)
-        journal = first_entry(os.path.join(cwd, 'JOURNAL.md'))
-        if journal:
-            parts.append('## Ultima entrada do JOURNAL.md\n\n' + journal)
-
+    profile_part = ''
     vault = os.environ.get('BKS_VAULT')
     if vault and os.path.isdir(vault):
         profile = os.path.join(vault, 'workbench', 'profile.md')
         if os.path.isfile(profile):
-            body = read(profile)
+            body = read(profile, PROFILE_CHARS)
             if body:
-                parts.append('## Perfil do usuario\n\n' + body)
+                profile_part = '## Perfil do usuario\n\n' + body
+
+    status = os.path.join(cwd, 'STATUS.md')
+    if os.path.isfile(status):
+        journal = first_entry(os.path.join(cwd, 'JOURNAL.md'))
+        journal_part = '## Ultima entrada do JOURNAL.md\n\n' + journal if journal else ''
+        room = TOTAL_CHARS - len(profile_part) - len(journal_part)
+        body = read(status, max(room, STATUS_MIN_CHARS))
+        if body:
+            parts.append('## STATUS.md deste projeto\n\n' + body)
+        if journal_part:
+            parts.append(journal_part)
+
+    if profile_part:
+        parts.append(profile_part)
 
     if not parts:
         return

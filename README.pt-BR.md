@@ -108,7 +108,7 @@ acontece, e os achados voltam ao agente para correção na mesma passada.
 | `comment_budget` | escrita em `.cs` | bloco de comentário acima de 5 linhas, e marca de severidade em comentário |
 | `dod_docs` | escrita em `.cs` que declara tipo público | a escrita, enquanto `README.md` e `ARCHITECTURE.md` não tiverem sido tocados na mesma leva |
 | `writing_guard` | depois da escrita em `.md` de documentação viva | nada — devolve ao agente ADR fora da nota de decisão, frase acima de 40 palavras, sigla sem definição, muleta e emoji do trecho escrito, e lembra o usuário de rodar o `/bks:review` |
-| `session_memory` | início de sessão | nada — carrega o `STATUS.md` do projeto, ou o perfil do usuário na raiz do vault |
+| `session_memory` | início de sessão | nada — carrega o `STATUS.md` do projeto e o perfil do usuário no vault, num orçamento que cabe no contexto |
 
 Os guardas de código ignoram arquivo de teste, arquivo fora de repositório git e qualquer coisa
 que não seja `.cs`. O `writing_guard` ignora `STATUS.md`, `JOURNAL.md`, `CLAUDE.md`, ADR,
