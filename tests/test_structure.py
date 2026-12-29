@@ -644,6 +644,12 @@ def test_author_context():
         text = read('skills', 'bks-%s-solutions' % stack, 'SKILL.md')
         check('bks-%s-solutions lê antes-de-gerar.md antes de gerar' % stack,
               'antes-de-gerar.md' in text and 'bks-standards' in text)
+    check('antes-de-gerar.md cita o conventions.py', 'conventions.py' in ref)
+    check('a skill .NET traz o comando do conventions.py',
+          '${CLAUDE_PLUGIN_ROOT}/scripts/conventions.py' in read('skills', 'bks-dotnet-solutions', 'SKILL.md'))
+    check('o conventions.py existe e tem teste',
+          all(os.path.isfile(os.path.join(ROOT, *p)) for p in (('scripts', 'conventions.py'),
+                                                              ('tests', 'test_conventions.py'))))
     premises = read('skills', 'bks-standards', 'references', 'bks-premises.md')
     check('as premissas apontam a wiki por ${BKS_KNOWLEDGE}, sem caminho relativo',
           '${BKS_KNOWLEDGE}/wiki/' in premises and '../../knowledge' not in premises)

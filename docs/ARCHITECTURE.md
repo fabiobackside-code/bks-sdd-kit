@@ -572,6 +572,24 @@ no contexto, então o perfil ficava quase todo de fora. Agora o perfil tem prior
 caracteres, o `STATUS.md` fica com o resto de um total de 8.000, o acento sai como texto e o corte
 aponta o arquivo inteiro. O hook ganhou o teste que faltava.
 
+### Em projeto .NET com código, a convenção sai do código
+
+O `brain/engineering/` guarda o que o projeto escreveu, e o código guarda o que ele faz. Sem ler o
+segundo, a geração seguia o padrão da skill num projeto que já tinha outro. O
+`scripts/conventions.py` lê a solution, os projetos e os arquivos `.cs` e mostra formato da
+solution, versão do .NET, composição do namespace, pastas, bibliotecas de teste e pacotes com
+versão.
+
+O script conta e não escolhe. Quando o projeto usa dois padrões, os dois saem marcados com a
+contagem e um arquivo de exemplo, porque a maioria pode ser o legado que se quer abandonar. Um
+projeto dentro de um projeto de teste é massa de teste e fica fora da conta, e o script diz quantos
+foram.
+
+A saída vai só para a tela. Um arquivo gravado envelheceria sem ninguém notar, e rodar de novo
+custa menos de dois segundos nos projetos medidos. O script lê o XML e não avalia o MSBuild: valor
+condicional ou montado com variável aparece como está escrito. Só .NET entra por enquanto; Go e
+TypeScript seguem com a leitura da skill.
+
 ## Consumidores
 
 O kit foi extraido de um vault em uso. Os projetos que o consomem continuam sendo a fonte de

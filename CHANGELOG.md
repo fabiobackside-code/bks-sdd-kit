@@ -4,6 +4,18 @@ Mudanças relevantes do `bks-sdd-kit`, da mais recente para a mais antiga. Forma
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem
 [SemVer](https://semver.org/lang/pt-BR/).
 
+## [Não publicado]
+
+### Adicionado
+- `scripts/conventions.py`, só biblioteca padrão, com `tests/test_conventions.py`: mostra as
+  convenções que um projeto .NET já pratica — formato da solution, versão do .NET, namespace,
+  pastas, teste e pacotes —, com a contagem e um arquivo de origem. Item com mais de um padrão sai
+  como `DIVERGE`. Só lê e não grava nada.
+
+### Alterado
+- `bks-dotnet-solutions` roda o `conventions.py` antes de gerar em projeto que já tem código, e o
+  `antes-de-gerar.md` diz como usar a saída.
+
 ## [1.8.0] — 2026-12-29
 
 ### Adicionado
