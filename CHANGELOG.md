@@ -4,7 +4,7 @@ Mudanças relevantes do `bks-sdd-kit`, da mais recente para a mais antiga. Forma
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem
 [SemVer](https://semver.org/lang/pt-BR/).
 
-## [Não publicado]
+## [1.9.0] — 2026-12-29
 
 ### Adicionado
 - `scripts/conventions.py`, só biblioteca padrão, com `tests/test_conventions.py`: mostra as
